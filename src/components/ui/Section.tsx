@@ -20,7 +20,7 @@ export function Section({
     <Container id={id} as="section" className={`py-16 md:py-24 ${className}`}>
       {title && (
         <div className="mb-12 md:mb-16">
-          <h2 className="text-3xl font-bold tracking-tight text-on-surface md:text-4xl">
+          <h2 className="neo-engraved text-3xl font-bold tracking-tight text-on-surface md:text-4xl">
             {title}
           </h2>
           {subtitle && (

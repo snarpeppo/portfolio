@@ -9,14 +9,14 @@ export default function NotFound() {
         <Card className="max-w-md text-center">
           <p className="text-6xl font-bold tracking-tight text-primary">404</p>
           <h1 className="mt-4 text-2xl font-bold text-on-surface">
-            Page not found
+            This page failed first-layer adhesion.
           </h1>
           <p className="mt-2 text-on-surface-variant">
-            The page you&rsquo;re looking for doesn&rsquo;t exist or may have
-            been moved.
+            The model you&rsquo;re looking for didn&rsquo;t make it to the print
+            bed. Check the URL, or head back and start a fresh print.
           </p>
           <div className="mt-6 flex justify-center">
-            <Button href="/">Back home</Button>
+            <Button href="/">Reprint from the start</Button>
           </div>
         </Card>
       </div>

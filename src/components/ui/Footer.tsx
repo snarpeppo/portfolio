@@ -23,6 +23,9 @@ export function Footer() {
           <p className="text-sm text-on-surface-variant">
             Built with Next.js & Tailwind CSS
           </p>
+          <p className="font-mono text-xs text-on-surface-variant/80">
+            Designed &amp; printed in Turin — layer by layer.
+          </p>
         </div>
 
         <div className="flex items-center gap-6">

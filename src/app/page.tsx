@@ -13,10 +13,10 @@ export default function Home() {
     <>
       {/* ─── Hero ─── */}
       <Section className="pt-24 md:pt-32">
-        <FadeIn variant="fade-in-up">
-          <div className="flex flex-col-reverse items-center gap-10 md:flex-row md:items-start md:justify-between">
-            {/* Left: Text */}
-            <div className="flex-1">
+        <div className="flex flex-col-reverse items-center gap-10 md:flex-row md:items-start md:justify-between">
+          {/* Left: Text — staggered: pitch first, actions 300ms later */}
+          <div className="flex-1">
+            <FadeIn variant="fade-in-up">
               <p className="neo-chip mb-4 inline-block">
                 {profile.location} &middot; {profile.yearsOfExperience}
               </p>
@@ -28,21 +28,26 @@ export default function Home() {
                 {profile.role}
               </p>
               <p className="mt-4 max-w-2xl text-xl leading-relaxed text-on-surface">
+                {profile.tagline}
+              </p>
+              <p className="mt-3 max-w-2xl text-lg leading-relaxed text-on-surface-variant">
+                <span className="font-semibold italic text-primary">
+                  {(() => {
+                    const colonIdx = profile.taglineHook.indexOf(":");
+                    return colonIdx === -1
+                      ? profile.taglineHook
+                      : profile.taglineHook.slice(0, colonIdx + 1);
+                  })()}
+                </span>
                 {(() => {
-                  const dashIdx = profile.tagline.indexOf("—");
-                  if (dashIdx === -1) return profile.tagline;
-                  return (
-                    <>
-                      {profile.tagline.slice(0, dashIdx)}
-                      <span className="text-primary font-semibold italic">
-                        {profile.tagline.slice(dashIdx)}
-                      </span>
-                    </>
-                  );
+                  const colonIdx = profile.taglineHook.indexOf(":");
+                  return colonIdx === -1 ? "" : profile.taglineHook.slice(colonIdx + 1);
                 })()}
               </p>
+            </FadeIn>
 
-              <div className="mt-8 flex flex-wrap gap-4">
+            <FadeIn variant="fade-in-up" delay={300} className="mt-8">
+              <div className="flex flex-wrap gap-4">
                 <Button variant="primary" href={`mailto:${profile.email}`}>
                   <svg
                     width="16"
@@ -91,17 +96,19 @@ export default function Home() {
                   My Projects
                 </Button>
               </div>
-            </div>
+            </FadeIn>
+          </div>
 
-            {/* Right: Profile Gallery */}
-            <div className="shrink-0 md:self-start">
+          {/* Right: Profile Gallery — 150ms after the pitch */}
+          <div className="shrink-0 md:self-start">
+            <FadeIn variant="scale-in" delay={150}>
               <ProfileGallery
                 images={profileImages}
                 name={profile.name}
               />
-            </div>
+            </FadeIn>
           </div>
-        </FadeIn>
+        </div>
       </Section>
 
       {/* ─── Bio ─── */}
@@ -154,22 +161,14 @@ export default function Home() {
                 <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-primary">
                   {category}
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {items.map((skill) => {
                     const tech = getTechIcon(skill);
                     return (
                       <span
                         key={skill}
-                        className="neo-chip inline-flex items-center gap-1.5 text-xs"
-                        style={
-                          tech
-                            ? {
-                                backgroundColor: tech.bgColor,
-                                color: tech.color,
-                                border: `1px solid ${tech.color}22`,
-                              }
-                            : undefined
-                        }
+                        className="neo-keycap inline-flex items-center gap-1.5 text-xs"
+                        style={tech ? { color: tech.color } : undefined}
                       >
                         {tech && (
                           <span className="text-[13px]">{tech.icon}</span>

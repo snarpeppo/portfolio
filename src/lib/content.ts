@@ -5,7 +5,9 @@ export const profile = {
   location: "Turin, Italy",
   yearsOfExperience: "5+ years",
   tagline:
-    "I build web applications and enterprise platforms that digitize complex processes, integrate critical data, and support large-scale operations — but that's not all.",
+    "I build web applications and enterprise platforms that digitize complex processes, integrate critical data, and support large-scale operations.",
+  taglineHook:
+    "— but that's not all: I also 3D-print, shoot film, and ride my motorcycle whenever I can.",
   bio: [
     "Outside of work, I spend my time on 3D modeling and printing, photography (both digital and analog), and riding my motorcycle whenever I can. I'm naturally curious about how things work and enjoy building them, whether it's software or more hands-on projects.",
     "In my free time, I like coding small tools and personal projects — especially when the idea sparks my curiosity or the process of building it is enjoyable. Sometimes they're useful, other times they exist simply because I felt like making them."

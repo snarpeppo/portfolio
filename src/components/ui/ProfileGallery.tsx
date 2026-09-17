@@ -8,7 +8,7 @@ interface ProfileGalleryProps {
   name: string;
 }
 
-export function ProfileGallery({ images }: ProfileGalleryProps) {
+export function ProfileGallery({ images, name }: ProfileGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -26,29 +26,62 @@ export function ProfileGallery({ images }: ProfileGalleryProps) {
 
   return (
     <div
-      className="shadow-elevated-lg overflow-hidden rounded-2xl bg-surface p-2"
+      className="relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="relative aspect-square w-56 overflow-hidden rounded-xl bg-surface-container md:w-72 lg:w-80">
-        {images.map((img, i) => (
+      {/* Ghost layers — a stack of physical prints behind the top photo */}
+      <div
+        aria-hidden
+        className="absolute inset-0 translate-x-3 translate-y-3 rotate-[4deg] rounded-2xl bg-surface shadow-elevated-sm"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 translate-x-1.5 translate-y-1.5 rotate-2 rounded-2xl bg-surface shadow-elevated-sm"
+      />
+      <div className="relative overflow-hidden rounded-2xl bg-surface p-2 shadow-elevated-lg">
+        <div className="relative aspect-square w-56 overflow-hidden rounded-xl bg-surface-container md:w-72 lg:w-80">
+          {images.map((img, i) => (
+            <div
+              key={img.src}
+              className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+              style={{ opacity: i === activeIndex ? 1 : 0 }}
+            >
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 224px, (max-width: 1024px) 288px, 320px"
+                priority={i === 0}
+              />
+            </div>
+          ))}
+        </div>
+        {images.length > 1 && (
           <div
-            key={img.src}
-            className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-            style={{ opacity: i === activeIndex ? 1 : 0 }}
+            role="group"
+            aria-label={`${name} — profile photos`}
+            className="mt-2 flex justify-center gap-2"
           >
-            <Image
-              src={img.src}
-              alt={img.alt}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 224px, (max-width: 1024px) 288px, 320px"
-              priority={i === 0}
-            />
+            {images.map((img, i) => (
+              <button
+                key={img.src}
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                aria-label={`Show photo ${i + 1} of ${images.length}`}
+                aria-pressed={i === activeIndex}
+                className={`size-3 rounded-full transition-shadow duration-300 ${
+                  i === activeIndex
+                    ? "bg-primary shadow-pressed-sm"
+                    : "bg-surface-container shadow-elevated-sm"
+                }`}
+              />
+            ))}
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

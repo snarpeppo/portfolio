@@ -228,6 +228,17 @@ body {
   @apply shadow-elevated-sm rounded-full px-4 py-1.5 text-sm font-semibold text-on-surface-variant bg-surface;
 }
 
+/* Skills as physical keycaps: elevated at rest, pressed while "clicked".
+   Non-interactive (no cursor change) so they don't fake buttonness. */
+@utility neo-keycap {
+  @apply rounded-lg bg-surface px-3 py-1.5 font-medium text-on-surface shadow-elevated-sm;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  &:active {
+    box-shadow: inset -6px -6px 10px var(--neo-shadow-light), inset 6px 6px 10px var(--neo-shadow-dark);
+    transform: translateY(1px);
+  }
+}
+
 @utility neo-input {
   @apply shadow-pressed-sm rounded-lg border-none bg-surface px-4 py-3 text-on-surface outline-none transition-shadow duration-200;
   &:focus {
@@ -247,6 +258,22 @@ body {
     var(--color-outline-variant),
     transparent
   );
+}
+
+/* ─── Engraved (letterpress) section headers ─── */
+/* Dark on-surface text carved into the surface: white highlight catches the
+   bottom edge of the groove, a faint dark inner shadow sits at the top.
+   Both are 1px and semi-transparent so AA contrast is preserved. */
+@utility neo-engraved {
+  text-shadow:
+    0 1px 1px rgba(255, 255, 255, 0.85),
+    0 -1px 1px rgba(13, 39, 80, 0.18);
+}
+
+.dark .neo-engraved {
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.55),
+    0 -1px 1px rgba(255, 255, 255, 0.07);
 }
 
 /* ─── Animations ─── */
