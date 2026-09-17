@@ -102,10 +102,7 @@ export default function Home() {
           {/* Right: Profile Gallery — 150ms after the pitch */}
           <div className="shrink-0 md:self-start">
             <FadeIn variant="scale-in" delay={150}>
-              <ProfileGallery
-                images={profileImages}
-                name={profile.name}
-              />
+              <ProfileGallery images={profileImages} />
             </FadeIn>
           </div>
         </div>
