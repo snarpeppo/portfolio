@@ -317,7 +317,7 @@ body {
 }
 
 .animate-return-fade {
-  animation: fade-in-at-slot 0.45s ease-out forwards;
+  animation: fade-in-at-slot 1.1s ease-out forwards;
 }
 
 /*
