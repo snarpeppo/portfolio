@@ -305,6 +305,31 @@ body {
 }
 
 /*
+ * Gallery card swap: the top print lifts off the stack and slides left,
+ * revealing the photo beneath. Triggered by JS interaction only
+ * (ProfileGallery sets the class when the active photo changes), so no
+ * .js scoping is needed. Reduced motion collapses it to an instant swap
+ * via the global 0.01ms rule.
+ */
+@keyframes slide-out-left {
+  from {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-110%) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.animate-slide-out-left {
+  animation: slide-out-left 0.55s ease-in forwards;
+}
+
+/*
  * Hidden initial states are scoped to `.js`, which a tiny inline blocking
  * script in layout.tsx adds to <html> before first paint. Without JS the
  * class is never applied, so content is fully visible (no blank page
