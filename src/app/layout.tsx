@@ -65,7 +65,7 @@ const personJsonLd = {
     addressLocality: "Turin",
     addressCountry: "IT",
   },
-  email: "mailto:Gabrielebattistata@gmail.com",
+  email: "Gabrielebattistata@gmail.com",
   url: "https://gabriele-battistata.vercel.app",
   sameAs: [
     "https://github.com/snarpeppo",

@@ -1,4 +1,10 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
+
+const subscribe = () => () => {};
+const getSnapshot = () => new Date().getFullYear();
 
 const socialLinks = [
   { label: "GitHub", href: "https://github.com/snarpeppo" },
@@ -6,6 +12,7 @@ const socialLinks = [
 ];
 
 export function Footer() {
+  const year = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return (
     <footer className="border-t border-outline-variant/30">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-6 px-6 py-12 md:flex-row md:justify-between md:px-8">
@@ -33,7 +40,7 @@ export function Footer() {
         </div>
 
         <p className="text-sm text-on-surface-variant">
-          &copy; {new Date().getFullYear()} All rights reserved.
+          &copy; {year} All rights reserved.
         </p>
       </div>
     </footer>
