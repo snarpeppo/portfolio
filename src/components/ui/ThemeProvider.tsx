@@ -30,9 +30,13 @@ let themeInitialized = false;
 const themeListeners = new Set<() => void>();
 
 function readStoredTheme(): Theme {
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
+  // The inline theme script in layout.tsx already validated localStorage
+  // (garbage → matchMedia fallback), applied .dark, and recorded the
+  // resolved value as data-theme on <html> before first paint. Reading
+  // that attribute here keeps the toggle consistent with what is on
+  // screen — no re-derivation, no double application.
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.getAttribute("data-theme") === "dark"
     ? "dark"
     : "light";
 }

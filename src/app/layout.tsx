@@ -73,6 +73,22 @@ const personJsonLd = {
   ],
 };
 
+/*
+ * Runs synchronously during HTML parsing, before first paint (see the
+ * Next.js guide "Preventing flash before hydration"). Reads localStorage
+ * "theme"; anything other than exactly "light"/"dark" falls back to the OS
+ * preference, then toggles .dark on <html> and records the resolved value
+ * in data-theme so ThemeProvider stays in sync without re-deriving it.
+ */
+const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var d=document.documentElement;d.classList.toggle("dark",t==="dark");d.setAttribute("data-theme",t)}catch(e){}})()`;
+
+/*
+ * Marks JS as available before first paint. Animation classes in
+ * globals.css only hide content (opacity: 0) under `.js`, so users without
+ * JavaScript see the full page instead of a blank one.
+ */
+const jsClassScript = `document.documentElement.classList.add("js")`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -81,16 +97,30 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+        <script
+          dangerouslySetInnerHTML={{ __html: jsClassScript }}
+        />
+      </head>
       <body className="min-h-dvh flex flex-col bg-surface text-on-surface antialiased">
+        <a href="#main" className="skip-link neo-button">
+          Skip to content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <ThemeProvider>
           <Nav />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
           <Footer />
         </ThemeProvider>
       </body>

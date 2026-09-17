@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { ProfileGallery } from "@/components/ui/ProfileGallery";
 import { getTechIcon } from "@/lib/tech-icons";
-import { profile, projects } from "@/lib/content";
+import { profile, projects, profileImages } from "@/lib/content";
 
 export default function Home() {
   return (
@@ -96,11 +96,7 @@ export default function Home() {
             {/* Right: Profile Gallery */}
             <div className="shrink-0 md:self-start">
               <ProfileGallery
-                images={[
-                  { src: "/images/profile-1.jpg", alt: profile.name },
-                  { src: "/images/profile-2.jpg", alt: profile.name },
-                  { src: "/images/profile-3.jpg", alt: profile.name },
-                ]}
+                images={profileImages}
                 name={profile.name}
               />
             </div>
@@ -112,7 +108,7 @@ export default function Home() {
       <Section title="About Me" subtitle="A bit about my journey.">
         {/* Quick Stats Row */}
         <FadeIn>
-          <div className="mb-10 grid grid-cols-3 gap-4">
+          <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card className="text-center">
               <p className="text-2xl font-bold text-primary">{profile.yearsOfExperience.replace("+", "")}<span className="text-on-surface">+</span></p>
               <p className="mt-1 text-sm text-on-surface-variant">Years of Experience</p>
@@ -197,7 +193,7 @@ export default function Home() {
         <div className="space-y-6">
           {profile.experience.map((exp, i) => (
             <FadeIn key={i} delay={i * 100}>
-              <Card hover>
+              <Card>
                 <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                   <div>
                     <h3 className="text-xl font-semibold text-on-surface">
@@ -243,7 +239,7 @@ export default function Home() {
         <div className="grid gap-6 md:grid-cols-2">
           {projects.slice(0, 4).map((project, i) => (
             <FadeIn key={project.slug} delay={i * 80}>
-              <Card hover className="flex h-full flex-col">
+              <Card className="flex h-full flex-col">
                 {project.image && (
                   <div className="relative mb-4 aspect-video overflow-hidden rounded-xl bg-surface-container-low shadow-pressed-sm">
                     <Image

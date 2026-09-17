@@ -25,7 +25,7 @@ export function Footer() {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="neo-chip text-xs uppercase tracking-wider"
+              className="neo-chip py-3! text-xs uppercase tracking-wider"
             >
               {link.label}
             </a>

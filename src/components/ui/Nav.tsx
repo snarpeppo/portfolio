@@ -47,6 +47,7 @@ export function Nav() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
                   isActive
                     ? "shadow-pressed-sm text-primary bg-surface"
@@ -90,6 +91,8 @@ export function Nav() {
           onClick={() => setMobileOpen(!mobileOpen)}
           className="shadow-elevated-sm flex size-10 items-center justify-center rounded-lg bg-surface md:hidden"
           aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
         >
           <svg
             width="20"
@@ -115,7 +118,10 @@ export function Nav() {
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <nav className="border-t border-outline-variant/30 bg-surface px-6 pb-4 pt-2 md:hidden">
+        <nav
+          id="mobile-menu"
+          className="border-t border-outline-variant/30 bg-surface px-6 pb-4 pt-2 md:hidden"
+        >
           {navLinks.map((link) => {
             const isActive =
               pathname === link.href ||
@@ -125,6 +131,7 @@ export function Nav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
+                aria-current={isActive ? "page" : undefined}
                 className={`block rounded-lg px-4 py-3 text-sm font-medium transition-all ${
                   isActive
                     ? "shadow-pressed-sm text-primary bg-surface"

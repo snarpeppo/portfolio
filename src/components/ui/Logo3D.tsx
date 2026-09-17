@@ -89,6 +89,12 @@ export function Logo3D({ size = 420 }: { size?: number }) {
 
     camera.position.z = 5;
 
+    // Under prefers-reduced-motion the model still renders, just without
+    // the rAF spin — a single static frame is drawn instead.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     const disposables = [geometry1, geometry2, geometry3, material1, material2, material3];
 
     let animationId = 0;
@@ -108,6 +114,10 @@ export function Logo3D({ size = 420 }: { size?: number }) {
     }
 
     function start() {
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+        return;
+      }
       if (running) return;
       running = true;
       animationId = requestAnimationFrame(animate);

@@ -90,6 +90,18 @@ export const profile = {
   ],
 };
 
+// ─── Profile gallery images (contextual alt text per image) ───
+export interface ProfileImage {
+  src: string;
+  alt: string;
+}
+
+export const profileImages: ProfileImage[] = [
+  { src: "/images/profile-1.jpg", alt: "Portrait of Gabriele Battistata" },
+  { src: "/images/profile-2.jpg", alt: "Gabriele Battistata working at his desk" },
+  { src: "/images/profile-3.jpg", alt: "Gabriele Battistata at the 3D printing workbench" },
+];
+
 // ─── Projects ───
 export interface Project {
   slug: string;

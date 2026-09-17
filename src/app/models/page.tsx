@@ -18,8 +18,9 @@ export default function ModelsPage() {
   return (
     <Section
       title="3D Models"
-      subtitle="Things I've designed and printed. Click a model for details."
+      subtitle="Things I've designed and printed — drag to rotate, download the STL."
     >
+      <h1 className="sr-only">3D Models</h1>
       {categories.map((category) => (
         <div key={category} className="mb-12 last:mb-0">
           <h3 className="mb-6 text-sm font-semibold uppercase tracking-widest text-primary">
@@ -30,8 +31,8 @@ export default function ModelsPage() {
               .filter((m) => m.category === category)
               .map((model, i) => (
                 <FadeIn key={model.id} delay={i * 80}>
-                <Card hover className="flex h-full flex-col">
-                  <StlCardViewer stlUrl={model.stlUrl} />
+                <Card className="flex h-full flex-col">
+                  <StlCardViewer stlUrl={model.stlUrl} title={model.title} />
 
                   <h4 className="mb-1 text-lg font-semibold text-on-surface">
                     {model.title}

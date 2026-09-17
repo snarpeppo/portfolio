@@ -18,10 +18,11 @@ export default function ProjectsPage() {
       title="Projects"
       subtitle="A curated selection of what I've built."
     >
+      <h1 className="sr-only">Projects</h1>
       <div className="grid gap-6 md:grid-cols-2">
         {projects.map((project, i) => (
           <FadeIn key={project.slug} delay={i * 80}>
-          <Card hover className="flex h-full flex-col">
+          <Card className="flex h-full flex-col">
             {project.image && (
               <div className="relative mb-4 aspect-video overflow-hidden rounded-xl bg-surface-container-low shadow-pressed-sm">
                 <Image

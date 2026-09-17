@@ -10,19 +10,28 @@ interface ProfileGalleryProps {
 
 export function ProfileGallery({ images }: ProfileGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (images.length <= 1) return;
+    if (images.length <= 1 || paused) return;
+    // Respect prefers-reduced-motion: no auto-advance carousel.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % images.length);
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [images.length]);
+  }, [images.length, paused]);
 
   return (
-    <div className="shadow-elevated-lg overflow-hidden rounded-2xl bg-surface p-2">
+    <div
+      className="shadow-elevated-lg overflow-hidden rounded-2xl bg-surface p-2"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <div className="relative aspect-square w-56 overflow-hidden rounded-xl bg-surface-container md:w-72 lg:w-80">
         {images.map((img, i) => (
           <div

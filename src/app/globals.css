@@ -16,7 +16,8 @@
   --color-on-surface-variant: #414752;
   --color-inverse-surface: #2b3136;
   --color-inverse-on-surface: #ecf1f8;
-  --color-outline: #717783;
+  /* #656b76: WCAG AA for 11px tag text on light surfaces (#717783 was 3.9:1) */
+  --color-outline: #656b76;
   --color-outline-variant: #c1c7d3;
 
   --color-primary: #005da8;
@@ -276,33 +277,39 @@ body {
   }
 }
 
-.animate-fade-in-up {
+/*
+ * Hidden initial states are scoped to `.js`, which a tiny inline blocking
+ * script in layout.tsx adds to <html> before first paint. Without JS the
+ * class is never applied, so content is fully visible (no blank page
+ * pre-hydration); with JS, the identical fade runs as before.
+ */
+.js .animate-fade-in-up {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
 
-.animate-fade-in-up.animate-visible {
+.js .animate-fade-in-up.animate-visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-.animate-fade-in {
+.js .animate-fade-in {
   opacity: 0;
   transition: opacity 0.5s ease-out;
 }
 
-.animate-fade-in.animate-visible {
+.js .animate-fade-in.animate-visible {
   opacity: 1;
 }
 
-.animate-scale-in {
+.js .animate-scale-in {
   opacity: 0;
   transform: scale(0.96);
   transition: opacity 0.5s ease-out, transform 0.5s ease-out;
 }
 
-.animate-scale-in.animate-visible {
+.js .animate-scale-in.animate-visible {
   opacity: 1;
   transform: scale(1);
 }
@@ -314,6 +321,67 @@ body {
 .animate-stagger > *:nth-child(4) { transition-delay: 240ms; }
 .animate-stagger > *:nth-child(5) { transition-delay: 320ms; }
 .animate-stagger > *:nth-child(6) { transition-delay: 400ms; }
+
+/* ─── Focus Visibility ─── */
+/* On-brand keyboard focus ring; unlayered so it beats utility layers. */
+:focus-visible {
+  outline: 2px solid #005da8;
+  outline-offset: 3px;
+  border-radius: inherit;
+}
+
+/* #005da8 is invisible on the dark surface — use the light-blue accent. */
+.dark :focus-visible {
+  outline-color: #a4c9ff;
+}
+
+/* ─── Reduced Motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Fades resolve instantly: content is always fully visible. */
+  .js .animate-fade-in-up,
+  .js .animate-fade-in,
+  .js .animate-scale-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-stagger > * {
+    transition-delay: 0ms !important;
+  }
+}
+
+/* ─── Skip Link ─── */
+/* Visually hidden until focused, then a neo-button pill top-left. */
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 9999;
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
 
 /* ─── Card Hover Animation ─── */
 .card-hover-anim {
