@@ -306,27 +306,18 @@ body {
 
 /*
  * Gallery shuffling, phase 1 (top print glides off-left, stack glides up)
- * is handled with CSS transitions inline in ProfileGallery.tsx. Phase 2
- * (the departed print re-entering) uses this keyframe: the print grows up
- * from beneath the stack into the bottom slot. The end values MUST match
- * ProfileGallery's depth-(n-1) transform — translate(d*6px, d*6px)
- * rotate(d*2deg) with n=3 → translate(12px, 12px) rotate(4deg) — so
- * removing the class after the animation causes no jump. Reduced motion
+ * is handled with CSS transitions inline in ProfileGallery.tsx. Phase 2:
+ * the departed print does NOT travel back — it simply appears in place at
+ * the bottom slot of the stack with a soft fade-in. Reduced motion
  * collapses it to an instant appear via the global 0.01ms rule.
  */
-@keyframes return-from-bottom {
-  from {
-    transform: translate(12px, 60%) rotate(4deg) scale(0.96);
-    opacity: 0;
-  }
-  to {
-    transform: translate(12px, 12px) rotate(4deg);
-    opacity: 1;
-  }
+@keyframes fade-in-at-slot {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.animate-return-from-bottom {
-  animation: return-from-bottom 0.45s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+.animate-return-fade {
+  animation: fade-in-at-slot 0.45s ease-out forwards;
 }
 
 /*

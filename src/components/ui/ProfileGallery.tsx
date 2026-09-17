@@ -11,11 +11,10 @@ interface ProfileGalleryProps {
  * A stack of physical prints. Every photo is a full framed print, offset
  * by depth (deeper prints sit slightly further down-right and rotated).
  * On change: the top print glides off to the left and fades (it does NOT
- * come back from the left), the rest of the stack glides up one level,
- * and the departed print re-enters by growing up from beneath the stack
- * into the bottom slot — an endless shuffle. Phase 1 is pure CSS
- * transitions; phase 2 uses a keyframe animation whose end values match
- * the static bottom-slot transform (no jump on class removal). Reduced
+ * come back from the left, and it does not rise from below) — the rest of
+ * the stack glides up one level, and the departed print simply fades in
+ * already in place at the bottom slot. An endless shuffle. Phase 1 is
+ * pure CSS transitions; phase 2 is an opacity-only keyframe. Reduced
  * motion collapses both to instant swaps.
  */
 export function ProfileGallery({ images }: ProfileGalleryProps) {
@@ -83,7 +82,7 @@ export function ProfileGallery({ images }: ProfileGalleryProps) {
             <div
               key={img.src}
               className={`absolute inset-0 rounded-2xl bg-surface p-2 shadow-elevated-lg ${
-                isReturning ? "animate-return-from-bottom" : ""
+                isReturning ? "animate-return-fade" : ""
               }`}
               style={{
                 zIndex: isOut ? n + 1 : n - depth,
