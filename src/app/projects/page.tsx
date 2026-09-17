@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -22,11 +23,14 @@ export default function ProjectsPage() {
           <FadeIn key={project.slug} delay={i * 80}>
           <Card hover className="flex h-full flex-col">
             {project.image && (
-              <div className="mb-4 overflow-hidden rounded-xl bg-surface-container-low shadow-pressed-sm">
-                <img
+              <div className="relative mb-4 aspect-video overflow-hidden rounded-xl bg-surface-container-low shadow-pressed-sm">
+                <Image
                   src={project.image}
                   alt={project.title}
-                  className="aspect-video w-full object-cover"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 588px"
+                  loading="lazy"
                 />
               </div>
             )}

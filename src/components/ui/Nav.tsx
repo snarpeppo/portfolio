@@ -3,8 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useTheme } from "./ThemeProvider";
-import { Logo3D } from "./Logo3D";
+import { Logo3DFallback } from "./Logo3DFallback";
+
+// three.js is heavy and WebGL-only: load it lazily on the client, with a
+// static SVG placeholder of identical dimensions to avoid layout shift.
+const Logo3D = dynamic(() => import("./Logo3D").then((mod) => mod.Logo3D), {
+  ssr: false,
+  loading: () => <Logo3DFallback size={64} />,
+});
 
 const navLinks = [
   { href: "/", label: "Home" },

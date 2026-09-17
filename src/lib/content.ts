@@ -110,7 +110,7 @@ export const projects: Project[] = [
   {
     slug: "client-scraper",
     title: "clientScraper",
-    image: "images/projectsImg/ClientScraper.png",
+    image: "/images/projectsImg/ClientScraper.webp",
     description:
       "Automated lead generation tool that identifies local businesses without a proper website and prioritizes them for outbound sales activities.",
     details: [
@@ -136,7 +136,7 @@ export const projects: Project[] = [
   {
     slug: "esp32-weather-station",
     title: "Weather Display for M5Stack",
-    image: "images/projectsImg/WeatherM5Atom.webp",
+    image: "/images/projectsImg/WeatherM5Atom.webp",
     description: "M5Stack project that connects to Wi-Fi, fetches weather data from a remote endpoint, and displays different LED animations based on atmospheric conditions.",
     details: [
       "Automatic Wi-Fi connection with fallback to a secondary network in case of failure",

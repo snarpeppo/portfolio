@@ -8,7 +8,7 @@ interface ProfileGalleryProps {
   name: string;
 }
 
-export function ProfileGallery({ images, name }: ProfileGalleryProps) {
+export function ProfileGallery({ images }: ProfileGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
