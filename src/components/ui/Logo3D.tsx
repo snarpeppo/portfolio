@@ -43,7 +43,7 @@ export function Logo3D({ size = 420 }: { size?: number }) {
     // Base cylinder
     const geometry1 = new THREE.CylinderGeometry(1.5, 1.5, 0.5, 32);
     const material1 = new THREE.MeshPhongMaterial({
-      color: 0x2d7dd2,
+      color: 0x005da8,
       shininess: 100,
       transparent: false,
       opacity:1,

@@ -1,5 +1,5 @@
 ---
-name: Neumorphic Portfolio
+name: Soft Clarity Portfolio
 colors:
   surface: '#f6f9ff'
   surface-dim: '#d5dae1'
@@ -13,7 +13,7 @@ colors:
   on-surface-variant: '#414752'
   inverse-surface: '#2b3136'
   inverse-on-surface: '#ecf1f8'
-  outline: '#717783'
+  outline: '#656b76'
   outline-variant: '#c1c7d3'
   surface-tint: '#005fac'
   primary: '#005da8'
@@ -67,6 +67,12 @@ typography:
     fontWeight: '600'
     lineHeight: '1.4'
     letterSpacing: -0.01em
+  title-sm:
+    fontFamily: Inter
+    fontSize: 20px
+    fontWeight: '600'
+    lineHeight: '1.4'
+    letterSpacing: -0.005em
   body-lg:
     fontFamily: Inter
     fontSize: 18px
@@ -83,62 +89,125 @@ typography:
     fontWeight: '600'
     lineHeight: '1.2'
     letterSpacing: 0.05em
+  meta:
+    fontFamily: JetBrains Mono
+    fontSize: 12px
+    fontWeight: '500'
+    lineHeight: '1.2'
+    letterSpacing: 0.08em
 rounded:
   sm: 0.25rem
   DEFAULT: 0.5rem
   md: 0.75rem
   lg: 1rem
-  xl: 1.5rem
+  xl: 1.25rem
   full: 9999px
 spacing:
   unit: 8px
   container-max: 1200px
   gutter: 32px
   margin-mobile: 24px
-  section-gap: 128px
+  section-gap: 96px
 ---
 
 ## Brand & Style
-The brand personality is precise, technical, and highly tactile. It targets potential clients and engineering managers who value attention to detail and modern web aesthetics. The design system leverages **Neomorphism** to create a soft, extruded UI that feels physical and interactive.
 
-The aesthetic prioritizes depth through light and shadow rather than color or lines. The emotional response should be one of calm sophistication—a digital workspace that feels "soft" to the touch while maintaining the structural integrity of a professional developer's portfolio.
+**Soft Clarity** is a minimal, clear, modern evolution of the original neumorphic portfolio. The brand personality stays precise, technical, and tactile: it targets clients and engineering managers who value attention to detail, but it lets whitespace, typography, and content hierarchy carry the page instead of heavy extrusion.
+
+The rule is **70 / 20 / 10**:
+
+- **70% flat:** canvas, text, informational panels, project cards, footer.
+- **20% tonal + hairline:** grouping surfaces, separators, metadata, hover states.
+- **10% tactile neumorphism:** primary CTA, compact theme/menu controls, active nav item, gallery prints, inputs.
+
+Depth is a signal of interaction and hierarchy, never decoration. There is no nested depth: a single tactile element per block, and media never receive inset shadows.
 
 ## Colors
-The palette is centered around a light blue-tinted neutral (`#f6f9ff` — the `surface` token in the frontmatter above) which serves as the canvas for all neumorphic effects.
 
-- **Primary Canvas:** Used for the background and the surface of all components to ensure they blend seamlessly into the page.
-- **Shadows:** A dual-shadow system is required for the "extruded" effect. A light shadow (`#FFFFFF`, `--neo-shadow-light`) on the top-left and a dark blue-tinted shadow (`rgba(13, 39, 80, 0.18)`, `--neo-shadow-dark`) on the bottom-right. In dark mode the tokens invert (dark light-side, faint white dark-side).
-- **Accents:** A sophisticated Italian Blue (`#005da8`, `primary`) is used sparingly for active states, links, and key calls to action to provide a focal point within the monochromatic environment.
+The palette is unchanged: a cool blue-tinted canvas (`#f6f9ff`), the Italian Blue accent (`#005da8`), dark slate headings (`#171c21` / `#2d3436`), and AA-safe muted text (`#414752`, `#656b76`).
+
+| Role | Light | Dark |
+|---|---|---|
+| Canvas (`surface`) | `#f6f9ff` | `#1a1d23` |
+| Tonal panel (`surface-container-low`) | `#eff4fb` | `#1e2128` |
+| Paper card (`card`) | `#ffffff` | `#22262e` |
+| Decorative hairline | `outline-variant` at 60% | `outline-variant` at 60% |
+| Interactive control border | `outline` (`#656b76`) | `outline` (`#8a8f9a`) |
+
+- **Italian Blue** remains the only accent, used sparingly for primary actions, active states, links, and one word in the hero name.
+- **Hairlines** are decorative and use `outline-variant/60`. Interactive controls (ghost buttons, icon buttons, inputs) use the full `outline` token so their boundary stays above 3:1 contrast.
+- **Tactile shadows** are compact and derived from the surface: light mode uses a white top-left highlight and `rgba(13, 39, 80, 0.14)` bottom-right shadow; dark mode uses `rgba(0,0,0,0.28)` and `rgba(255,255,255,0.055)`.
 
 ## Typography
-The system uses **Inter** exclusively to maintain a clean, systematic, and developer-centric appearance. 
 
-The typographic hierarchy relies on weight and slight letter-spacing adjustments rather than drastic color changes. Headings should be dark grey (`#2D3436`) to contrast against the soft background. Use "Display" sizes for project titles and "Body" sizes for technical descriptions.
+**Inter** remains the only text family. **JetBrains Mono** (already loaded) is reserved for real metadata: hero location and years, work/education periods, project years, skill categories, and STL dimensions. Do not add decorative monospace eyebrows above titles.
+
+- **Display** 48/32px: hero name, large 404.
+- **Headline** 24px: section titles, project card titles, model titles, experience role, education degree.
+- **Title small** 20px: project titles nested inside an experience role, so the role stays dominant.
+- **Body** 18/16px: taglines, prose, card descriptions, bullets.
+- **Label** 14px: buttons, chips, nav links, stats labels.
+- **Meta** JetBrains Mono 12px, uppercase, tracked 0.08em: metadata only.
+
+Section headings are clean text — the previous engraved/letterpress treatment is retired. Project card titles use `headline`, not `display`; `display` is reserved for standalone titles and hero moments.
 
 ## Layout & Spacing
-The layout follows a **Fixed Grid** philosophy to ensure the neumorphic shadows have enough room to "breathe" without overlapping or feeling cluttered. 
 
-- **Breathing Room:** Use large section gaps (128px+) to separate different portfolio sections (Hero, Projects, Skills).
-- **Grid:** A 12-column grid on desktop with generous 32px gutters. 
-- **Alignment:** Components should be center-aligned or staggered to emphasize the 3D nature of the project cards.
+The layout keeps the fixed-grid philosophy: 12 columns on desktop, 32px gutters, 24px mobile margins, 1200px max container. Generous breathing room still lets the compact shadows resolve without collision.
+
+- Section padding: 64px mobile / 96px desktop.
+- Heading-to-content gap: 32px mobile / 48px desktop.
+- Section headers close with a full-width 1px hairline and 24px bottom padding.
+- Card grids keep 24px mobile / 32px desktop gaps.
+- Card internal padding: 24px default, 32px on desktop for large tonal panels.
 
 ## Elevation & Depth
-Depth is the core of this design system. It is achieved through two distinct states, implemented as the `neo-elevated*` / `neo-pressed*` utility classes in `src/app/globals.css`:
 
-1. **Elevated (Default):** Components appear to pop out of the background. The default size uses a top-left shadow of `-20px -20px 28px` in `--neo-shadow-light` and a bottom-right shadow of `20px 20px 28px` in `--neo-shadow-dark`. Small (`sm`) variants use `-10px/-10px 14px`; large (`lg`) variants use `-28px/-28px 36px`.
-2. **Pressed (Active/Inset):** Components appear sunken into the surface. Use the same coordinates and colors with `inset` shadows.
+Implementation lives in `src/app/globals.css` as `shadow-soft*` utilities and component classes. Old oversized elevation tiers (`-20/-28px` offsets) are retired.
 
-Avoid traditional "floating" shadows (black with low opacity). Every shadow must be a derivative of the background color or pure white.
+| Token | Shadow | Use |
+|---|---|---|
+| `shadow-soft-sm` | `-3px -3px 8px` / `3px 3px 8px` | circular theme/menu controls at rest |
+| `shadow-soft` | `-6px -6px 14px` / `6px 6px 14px` | primary CTA at rest |
+| `shadow-soft-lg` | `-14px -14px 24px` / `14px 14px 24px` | gallery prints only |
+| `shadow-soft-pressed-sm` | `inset ±3px 8px` | primary CTA hover, active nav item, small control press, input rest |
+| `shadow-soft-pressed` | `inset ±6px 14px` | primary CTA active |
+
+Rules:
+
+1. **One tactile moment per block.** The gallery is the only place where a large soft shadow is allowed.
+2. **No depth on information.** Bio, skills, experience, education, stats, project cards, tags, and footer are flat.
+3. **No nested depth.** Images, canvases, and STL stages have no inset overlay; an image never sits inside a raised frame inside a raised card.
+4. **Pressed means state.** Inset shadows appear on hover/press for controls and on the active navigation item — not as decoration.
+5. **Dark mode leans on tone and hairline**, keeping tactile shadows only on CTA, compact controls, and gallery prints.
 
 ## Shapes
-Neumorphism requires significant roundedness to allow the light-source simulation to wrap around corners naturally. 
 
-- **General Elements:** Use a 0.5rem radius for smaller inputs and buttons.
-- **Large Cards:** Use `rounded-xl` (1.5rem) for project cards and containers to soften the overall interface and enhance the "organic" feel of the extruded surfaces.
+- **Cards and tonal panels:** 20px (`rounded-xl`, `1.25rem`).
+- **Media, inputs, buttons, nav items:** 12px (`rounded-md`, `0.75rem`).
+- **Chips and badges:** full pill radius only.
+- **Gallery prints:** 20px outer frame, 12px inner image.
+- **STL stage:** 12px flat tonal frame with a 1px hairline border.
 
 ## Components
-- **Buttons:** By default, buttons are "Elevated." On hover, they transition toward the "Pressed" (inset) state, and on click (active) they are fully pressed. Label text remains the primary accent color or dark grey.
-- **Cards:** Used for project showcases. They should feature a soft outer elevation. Inside the card, screenshots should be nested with a subtle `inset` shadow to look like they are embedded in the surface.
-- **Input Fields:** Use the "Pressed" (inset) state as the default for text fields to create a clear affordance that they can be filled.
-- **Chips:** Small "Elevated" pills used for tech stack tags (e.g., "React", "TypeScript").
-- **Code Blocks:** Displayed in a "Pressed" container with a monospaced font, using a slightly darker version of the background for the internal surface to provide visual separation.
+
+- **Cards:** Flat `neo-card` base = 1px `outline-variant/60` border + 20px radius. `tone="card"` uses the paper surface (projects, models, 404/error); `tone="panel"` uses the tonal grouping surface (bio, skills, experience, education). No shadow, no hover scale, no fake click affordance.
+- **Project cards:** Paper surface, zero padding on the card shell, image full-bleed at the top with `aspect-video`, then a 24px content block. Title `headline`, year in mono meta, hairline above the flat tag row. No inset media frame.
+- **Buttons:** Secondary (`neo-button`) is a ghost control with 12px radius and control-grade `outline` border; hover fills with the tonal panel. Primary (`neo-button-primary`) is the tactile moment: raised `soft` at rest, pressed-sm on hover, pressed on active with a 0.98 scale. Social links use the circular ghost `neo-button-icon`.
+- **Navigation:** Sticky translucent bar with a 1px hairline. Inactive links are flat ghost rows; the active item uses `shadow-soft-pressed-sm` + primary text. Theme and mobile menu controls are 40px `neo-tactile-sm` circles. Mobile menu is flat with a hairline above the theme row.
+- **Chips:** Flat pills with hairline border and canvas fill, no shadow. Reserved for tech stack tags; dates, years, periods, and categories use mono metadata instead.
+- **Inputs:** 12px radius, control-grade `outline` border, compact inset `pressed-sm` at rest, primary border on focus, global focus-visible ring.
+- **Code blocks:** Flat tonal surface with hairline and 12px radius; no inset shadow.
+- **Sections:** Clean `headline` title + `body-lg` subtitle, closed by a full-width hairline. No engraved text, no short gradient divider.
+- **Stats:** A single typographic strip framed by top/bottom hairlines with vertical dividers on desktop; no cards and no decorative icons.
+- **Gallery:** Keeps the physical stacked-print shuffle and all motion/reduced-motion behavior. Frame uses `card` surface, hairline, radius 20px, `shadow-soft-lg`; inner photo radius 12px, no inset overlay.
+- **STL models:** Flat paper card; stage is a tonal `neo-media` frame with hairline border and 12px radius; dimensions render in mono meta; download is a compact ghost button.
+- **Footer:** Hairline top border; social links are plain text links with primary hover, not pills.
+- **Skip link:** Solid primary pill top-left on focus, with heading-colored focus outline.
+
+## Motion
+
+- Control color/border transitions: 180–200ms ease.
+- Tactile controls: 180ms shadow transition, 120ms transform; only the primary CTA scales on active (0.98); circular controls settle to 0.95 on press.
+- No hover scale or press emulation on cards.
+- Existing gallery shuffle, FadeIn reveals, and reduced-motion rules are preserved.

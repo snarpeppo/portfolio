@@ -60,9 +60,9 @@ export function StlCardViewer({ stlUrl, title }: StlCardViewerProps) {
   }
 
   return (
-    <div ref={containerRef} className="mb-4 overflow-hidden rounded-xl shadow-pressed-sm">
+    <div ref={containerRef} className="mb-4">
       <div
-        className="relative aspect-square w-full bg-surface-container-low"
+        className="neo-media relative aspect-square w-full border border-outline-variant/60"
         role="img"
         aria-label={ariaLabel}
       >
@@ -115,7 +115,7 @@ export function StlCardViewer({ stlUrl, title }: StlCardViewerProps) {
       </div>
       {/* min-h reserves the row so the dimensions line appearing after load
           doesn't shift the card layout. */}
-      <div className="min-h-8 px-3 py-2 text-xs text-on-surface-variant">
+      <div className="min-h-8 px-1 py-2 text-meta text-outline">
         {dimensions && (
           <span>
             {dimensions.width} × {dimensions.depth} × {dimensions.height} mm

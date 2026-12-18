@@ -109,7 +109,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-dvh flex flex-col bg-surface text-on-surface antialiased">
-        <a href="#main" className="skip-link neo-button">
+        <a href="#main" className="skip-link">
           Skip to content
         </a>
         <script

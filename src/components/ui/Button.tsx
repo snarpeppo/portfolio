@@ -13,16 +13,16 @@ export function Button({
   href,
   ...props
 }: ButtonProps) {
-  const base =
+  const styles =
     variant === "primary"
-      ? "neo-button-primary inline-flex items-center justify-center gap-2"
-      : "neo-button inline-flex items-center justify-center gap-2";
+      ? "neo-button-primary inline-flex items-center justify-center gap-2 px-6 py-3"
+      : "neo-button inline-flex items-center justify-center gap-2 px-6 py-3";
 
   if (href) {
     return (
       <a
         href={href}
-        className={`${base} ${className}`}
+        className={`${styles} ${className}`}
         target={href.startsWith("http") ? "_blank" : undefined}
         rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
       >
@@ -32,7 +32,7 @@ export function Button({
   }
 
   return (
-    <button className={`${base} ${className}`} {...props}>
+    <button className={`${styles} ${className}`} {...props}>
       {children}
     </button>
   );

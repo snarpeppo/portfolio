@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Gabriele Battistata - Fullstack Developer";
@@ -7,7 +9,12 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
+  const [interSemiBold, interBold] = await Promise.all([
+    readFile(join(process.cwd(), "assets/Inter-SemiBold.ttf")),
+    readFile(join(process.cwd(), "assets/Inter-Bold.ttf")),
+  ]);
+
   return new ImageResponse(
     (
       <div
@@ -18,6 +25,7 @@ export default function Image() {
           alignItems: "center",
           justifyContent: "center",
           background: "#f6f9ff",
+          fontFamily: "Inter",
         }}
       >
         <div
@@ -28,10 +36,9 @@ export default function Image() {
             justifyContent: "center",
             width: 1000,
             height: 470,
-            borderRadius: 48,
-            background: "#f6f9ff",
-            boxShadow:
-              "-20px -20px 28px #ffffff, 20px 20px 28px rgba(13, 39, 80, 0.18)",
+            borderRadius: 20,
+            background: "#ffffff",
+            border: "1px solid rgba(193, 199, 211, 0.6)",
           }}
         >
           <div
@@ -44,8 +51,11 @@ export default function Image() {
               borderRadius: 9999,
               background: "#005da8",
               color: "#ffffff",
-              fontSize: 44,
-              fontWeight: 700,
+              fontFamily: "Inter",
+              fontSize: 24,
+              fontWeight: 600,
+              lineHeight: 1.4,
+              letterSpacing: "-0.01em",
               marginBottom: 36,
             }}
           >
@@ -54,8 +64,10 @@ export default function Image() {
           <div
             style={{
               display: "flex",
-              fontSize: 72,
+              fontFamily: "Inter",
+              fontSize: 48,
               fontWeight: 700,
+              lineHeight: 1.1,
               color: "#171c21",
               letterSpacing: "-0.02em",
             }}
@@ -65,9 +77,12 @@ export default function Image() {
           <div
             style={{
               display: "flex",
-              fontSize: 36,
-              fontWeight: 500,
-              color: "#005da8",
+              fontFamily: "Inter",
+              fontSize: 24,
+              fontWeight: 600,
+              lineHeight: 1.4,
+              color: "#414752",
+              letterSpacing: "-0.01em",
               marginTop: 16,
             }}
           >
@@ -76,6 +91,22 @@ export default function Image() {
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      fonts: [
+        {
+          name: "Inter",
+          data: interSemiBold,
+          style: "normal",
+          weight: 600,
+        },
+        {
+          name: "Inter",
+          data: interBold,
+          style: "normal",
+          weight: 700,
+        },
+      ],
+    }
   );
 }

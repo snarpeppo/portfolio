@@ -19,16 +19,13 @@ export function Section({
   return (
     <Container id={id} as="section" className={`py-16 md:py-24 ${className}`}>
       {title && (
-        <div className="mb-12 md:mb-16">
-          <h2 className="neo-engraved text-3xl font-bold tracking-tight text-on-surface md:text-4xl">
-            {title}
-          </h2>
+        <div className="mb-8 border-b border-outline-variant/60 pb-6 md:mb-12">
+          <h2 className="text-headline text-heading">{title}</h2>
           {subtitle && (
-            <p className="mt-3 max-w-2xl text-lg text-on-surface-variant">
+            <p className="mt-3 max-w-2xl text-body-lg text-on-surface-variant">
               {subtitle}
             </p>
           )}
-          <div className="neo-divider mt-6 w-24" />
         </div>
       )}
       {children}

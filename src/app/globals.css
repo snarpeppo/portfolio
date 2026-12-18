@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ─── Neumorphic Design Tokens (Light) ─── */
+/* ─── Soft Clarity Design Tokens (Light) ─── */
 :root {
   --color-surface: #f6f9ff;
   --color-surface-dim: #d5dae1;
@@ -12,13 +12,16 @@
   --color-surface-container: #e9eef5;
   --color-surface-container-high: #e4e9f0;
   --color-surface-container-highest: #dee3ea;
+  --color-surface-variant: #dee3ea;
+  --color-surface-tint: #005fac;
   --color-on-surface: #171c21;
   --color-on-surface-variant: #414752;
   --color-inverse-surface: #2b3136;
   --color-inverse-on-surface: #ecf1f8;
-  /* #656b76: WCAG AA for 11px tag text on light surfaces (#717783 was 3.9:1) */
+  /* #656b76: WCAG AA for label text on light surfaces (#717783 was 3.9:1) */
   --color-outline: #656b76;
   --color-outline-variant: #c1c7d3;
+  --color-heading: #2d3436;
 
   --color-primary: #005da8;
   --color-on-primary: #ffffff;
@@ -34,6 +37,19 @@
   --color-on-secondary: #ffffff;
   --color-secondary-container: #8bf1e6;
   --color-on-secondary-container: #006f67;
+  --color-secondary-fixed: #8ef4e9;
+  --color-secondary-fixed-dim: #71d7cd;
+  --color-on-secondary-fixed: #00201d;
+  --color-on-secondary-fixed-variant: #00504a;
+
+  --color-tertiary: #8b4c00;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #af6100;
+  --color-on-tertiary-container: #fffbff;
+  --color-tertiary-fixed: #ffdcc1;
+  --color-tertiary-fixed-dim: #ffb779;
+  --color-on-tertiary-fixed: #2e1500;
+  --color-on-tertiary-fixed-variant: #6c3a00;
 
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;
@@ -43,12 +59,12 @@
   --color-background: #f6f9ff;
   --color-on-background: #171c21;
 
-  /* Neumorphic shadow colors */
-  --neo-shadow-light: #ffffff;
-  --neo-shadow-dark: rgba(13, 39, 80, 0.18);
+  /* Flat paper surface: project cards and gallery print frames */
+  --color-card: #ffffff;
 
-  /* Surface tint (primary at low opacity) */
-  --surface-tint: rgba(0, 93, 168, 0.05);
+  /* Tactile accent shadow colors (compact, Soft Clarity scale) */
+  --neo-shadow-light: #ffffff;
+  --neo-shadow-dark: rgba(13, 39, 80, 0.14);
 }
 
 /* ─── Dark Mode Overrides ─── */
@@ -67,6 +83,7 @@
   --color-inverse-on-surface: #1a1d23;
   --color-outline: #8a8f9a;
   --color-outline-variant: #3d424d;
+  --color-heading: #e3e6ec;
 
   --color-primary: #a4c9ff;
   --color-on-primary: #00315e;
@@ -87,11 +104,11 @@
   --color-background: #1a1d23;
   --color-on-background: #e3e6ec;
 
-  /* Inverted neumorphic shadows for dark mode */
-  --neo-shadow-light: rgba(0, 0, 0, 0.32);
-  --neo-shadow-dark: rgba(255, 255, 255, 0.06);
+  --color-card: #22262e;
 
-  --surface-tint: rgba(164, 201, 255, 0.06);
+  /* Inverted tactile shadows: subtle, never heavy black */
+  --neo-shadow-light: rgba(0, 0, 0, 0.28);
+  --neo-shadow-dark: rgba(255, 255, 255, 0.055);
 }
 
 /* ─── @theme inline for Tailwind utility mapping ─── */
@@ -104,23 +121,43 @@
   --color-surface-container: var(--color-surface-container);
   --color-surface-container-high: var(--color-surface-container-high);
   --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-surface-variant: var(--color-surface-variant);
+  --color-surface-tint: var(--color-surface-tint);
   --color-on-surface: var(--color-on-surface);
   --color-on-surface-variant: var(--color-on-surface-variant);
   --color-inverse-surface: var(--color-inverse-surface);
   --color-inverse-on-surface: var(--color-inverse-on-surface);
   --color-outline: var(--color-outline);
   --color-outline-variant: var(--color-outline-variant);
+  --color-heading: var(--color-heading);
 
   --color-primary: var(--color-primary);
   --color-on-primary: var(--color-on-primary);
   --color-primary-container: var(--color-primary-container);
   --color-on-primary-container: var(--color-on-primary-container);
   --color-inverse-primary: var(--color-inverse-primary);
+  --color-primary-fixed: var(--color-primary-fixed);
+  --color-primary-fixed-dim: var(--color-primary-fixed-dim);
+  --color-on-primary-fixed: var(--color-on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--color-on-primary-fixed-variant);
 
   --color-secondary: var(--color-secondary);
   --color-on-secondary: var(--color-on-secondary);
   --color-secondary-container: var(--color-secondary-container);
   --color-on-secondary-container: var(--color-on-secondary-container);
+  --color-secondary-fixed: var(--color-secondary-fixed);
+  --color-secondary-fixed-dim: var(--color-secondary-fixed-dim);
+  --color-on-secondary-fixed: var(--color-on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--color-on-secondary-fixed-variant);
+
+  --color-tertiary: var(--color-tertiary);
+  --color-on-tertiary: var(--color-on-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-on-tertiary-container: var(--color-on-tertiary-container);
+  --color-tertiary-fixed: var(--color-tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--color-tertiary-fixed-dim);
+  --color-on-tertiary-fixed: var(--color-on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--color-on-tertiary-fixed-variant);
 
   --color-error: var(--color-error);
   --color-on-error: var(--color-on-error);
@@ -129,20 +166,21 @@
 
   --color-background: var(--color-background);
   --color-on-background: var(--color-on-background);
+  --color-card: var(--color-card);
 
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "Fira Code", monospace;
 
   --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
+  --radius: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
   --spacing-unit: 8px;
   --container-max: 1200px;
-  --section-gap: 128px;
+  --section-gap: 96px;
 }
 
 /* ─── Base Styles ─── */
@@ -154,126 +192,172 @@ body {
   background-color: var(--color-surface);
   color: var(--color-on-surface);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ─── Neumorphic Shadow Utilities ─── */
-@utility shadow-elevated {
-  box-shadow: -20px -20px 28px var(--neo-shadow-light), 20px 20px 28px var(--neo-shadow-dark);
-}
+/* ─── Semantic Typography ─── */
+@utility text-display {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 
-@utility shadow-pressed {
-  box-shadow: inset -20px -20px 28px var(--neo-shadow-light), inset 20px 20px 28px var(--neo-shadow-dark);
-}
-
-@utility shadow-elevated-sm {
-  box-shadow: -10px -10px 14px var(--neo-shadow-light), 10px 10px 14px var(--neo-shadow-dark);
-}
-
-@utility shadow-pressed-sm {
-  box-shadow: inset -10px -10px 14px var(--neo-shadow-light), inset 10px 10px 14px var(--neo-shadow-dark);
-}
-
-@utility shadow-elevated-lg {
-  box-shadow: -28px -28px 36px var(--neo-shadow-light), 28px 28px 36px var(--neo-shadow-dark);
-}
-
-@utility shadow-pressed-lg {
-  box-shadow: inset -28px -28px 36px var(--neo-shadow-light), inset 28px 28px 36px var(--neo-shadow-dark);
-}
-
-@utility shadow-elevated-hover {
-  box-shadow: -24px -24px 32px var(--neo-shadow-light), 24px 24px 32px var(--neo-shadow-dark);
-}
-
-/* ─── Neumorphic Component Base Classes ─── */
-@utility neo-card {
-  @apply shadow-elevated rounded-2xl bg-surface p-6 transition-all duration-300;
-}
-
-@utility neo-card-hover {
-  @apply neo-card;
-  transition: box-shadow 0.5s ease, transform 0.5s ease;
-  transform: scale(1);
-  cursor: pointer;
-  &:hover {
-    box-shadow: inset -20px -20px 28px var(--neo-shadow-light), inset 20px 20px 28px var(--neo-shadow-dark);
-    transform: scale(0.98);
+  @media (min-width: 48rem) {
+    font-size: 3rem;
+    line-height: 1.1;
   }
 }
 
-@utility neo-button {
-  @apply shadow-elevated-sm rounded-lg px-6 py-3 font-semibold text-on-surface bg-surface select-none;
-  transition: box-shadow 0.4s ease, transform 0.35s ease;
-  transform: scale(1);
-  cursor: pointer;
+@utility text-headline {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+@utility text-body-lg {
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+@utility text-body {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+@utility text-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+}
+
+@utility text-title-sm {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+/* Real metadata only: location, years, periods, skill categories. */
+@utility text-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ─── Soft Clarity Shadow Utilities ─── */
+/* Compact tactile scale; never use these on informational surfaces. */
+@utility shadow-soft-sm {
+  box-shadow: -3px -3px 8px var(--neo-shadow-light), 3px 3px 8px var(--neo-shadow-dark);
+}
+
+@utility shadow-soft {
+  box-shadow: -6px -6px 14px var(--neo-shadow-light), 6px 6px 14px var(--neo-shadow-dark);
+}
+
+@utility shadow-soft-lg {
+  box-shadow: -14px -14px 24px var(--neo-shadow-light), 14px 14px 24px var(--neo-shadow-dark);
+}
+
+@utility shadow-soft-pressed-sm {
+  box-shadow: inset -3px -3px 8px var(--neo-shadow-light), inset 3px 3px 8px var(--neo-shadow-dark);
+}
+
+@utility shadow-soft-pressed {
+  box-shadow: inset -6px -6px 14px var(--neo-shadow-light), inset 6px 6px 14px var(--neo-shadow-dark);
+}
+
+/* ─── Soft Clarity Component Utilities ─── */
+/* Cards are flat surfaces: border + radius live here, background and padding
+   are composed by the Card component so tones never fight each other. */
+@utility neo-card {
+  @apply rounded-xl border border-outline-variant/60;
+}
+
+/* Compact tactile circle: theme/menu controls only. */
+@utility neo-tactile-sm {
+  @apply rounded-full bg-surface select-none cursor-pointer;
+  box-shadow: -3px -3px 8px var(--neo-shadow-light), 3px 3px 8px var(--neo-shadow-dark);
+  transition: box-shadow 180ms ease, transform 120ms ease;
   &:hover {
-    box-shadow: inset -10px -10px 14px var(--neo-shadow-light), inset 10px 10px 14px var(--neo-shadow-dark);
+    box-shadow: inset -3px -3px 8px var(--neo-shadow-light), inset 3px 3px 8px var(--neo-shadow-dark);
     transform: scale(0.97);
   }
   &:active {
-    box-shadow: inset -14px -14px 20px var(--neo-shadow-light), inset 14px 14px 20px var(--neo-shadow-dark);
+    box-shadow: inset -3px -3px 8px var(--neo-shadow-light), inset 3px 3px 8px var(--neo-shadow-dark);
     transform: scale(0.95);
   }
 }
 
+/* Secondary action: flat ghost with a control-grade border (>= 3:1). */
+@utility neo-button {
+  @apply rounded-md border border-outline bg-transparent text-label text-on-surface transition-colors duration-200 select-none cursor-pointer;
+  &:hover {
+    @apply bg-surface-container-low;
+  }
+}
+
+@utility neo-button-icon {
+  @apply rounded-full border border-outline bg-transparent text-on-surface transition-colors duration-200 select-none cursor-pointer;
+  &:hover {
+    @apply bg-surface-container-low;
+  }
+}
+
+/* Primary action: the full tactile moment, compact and pressable. */
 @utility neo-button-primary {
-  @apply neo-button;
-  @apply text-primary;
-}
-
-@utility neo-chip {
-  @apply shadow-elevated-sm rounded-full px-4 py-1.5 text-sm font-semibold text-on-surface-variant bg-surface;
-}
-
-/* Skills as physical keycaps: elevated at rest, pressed while "clicked".
-   Non-interactive (no cursor change) so they don't fake buttonness. */
-@utility neo-keycap {
-  @apply rounded-lg bg-surface px-3 py-1.5 font-medium text-on-surface shadow-elevated-sm;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  @apply rounded-md bg-surface text-label text-primary select-none cursor-pointer;
+  box-shadow: -6px -6px 14px var(--neo-shadow-light), 6px 6px 14px var(--neo-shadow-dark);
+  transition: box-shadow 180ms ease, transform 120ms ease;
+  &:hover {
+    box-shadow: inset -3px -3px 8px var(--neo-shadow-light), inset 3px 3px 8px var(--neo-shadow-dark);
+  }
   &:active {
-    box-shadow: inset -6px -6px 10px var(--neo-shadow-light), inset 6px 6px 10px var(--neo-shadow-dark);
-    transform: translateY(1px);
+    box-shadow: inset -6px -6px 14px var(--neo-shadow-light), inset 6px 6px 14px var(--neo-shadow-dark);
+    transform: scale(0.98);
+  }
+}
+
+/* Informational pill: flat, no depth. */
+@utility neo-chip {
+  @apply rounded-full border border-outline-variant/60 bg-surface px-3.5 py-1.5 text-label text-on-surface-variant;
+  &[data-active="true"] {
+    @apply border-primary text-primary;
   }
 }
 
 @utility neo-input {
-  @apply shadow-pressed-sm rounded-lg border-none bg-surface px-4 py-3 text-on-surface outline-none transition-shadow duration-200;
+  @apply rounded-md border border-outline bg-surface px-4 py-3 text-body text-on-surface outline-none;
+  box-shadow: inset -3px -3px 8px var(--neo-shadow-light), inset 3px 3px 8px var(--neo-shadow-dark);
+  transition: border-color 180ms ease;
   &:focus {
-    box-shadow: inset -14px -14px 20px var(--neo-shadow-light), inset 14px 14px 20px var(--neo-shadow-dark);
+    border-color: var(--color-primary);
   }
 }
 
 @utility neo-code {
-  @apply shadow-pressed rounded-xl bg-surface-container-high p-5 font-mono text-sm leading-relaxed;
+  @apply rounded-md border border-outline-variant/60 bg-surface-container-low p-5 font-mono text-sm leading-relaxed;
+}
+
+/* Flat media frame: displays images/canvas without an inset overlay. */
+@utility neo-media {
+  @apply relative overflow-hidden rounded-md bg-surface-container-low;
 }
 
 @utility neo-divider {
   height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--color-outline-variant),
-    transparent
-  );
-}
-
-/* ─── Engraved (letterpress) section headers ─── */
-/* Dark on-surface text carved into the surface: white highlight catches the
-   bottom edge of the groove, a faint dark inner shadow sits at the top.
-   Both are 1px and semi-transparent so AA contrast is preserved. */
-@utility neo-engraved {
-  text-shadow:
-    0 1px 1px rgba(255, 255, 255, 0.85),
-    0 -1px 1px rgba(13, 39, 80, 0.18);
-}
-
-.dark .neo-engraved {
-  text-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.55),
-    0 -1px 1px rgba(255, 255, 255, 0.07);
+  background-color: color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
 }
 
 /* ─── Animations ─── */
@@ -408,12 +492,20 @@ body {
 }
 
 /* ─── Skip Link ─── */
-/* Visually hidden until focused, then a neo-button pill top-left. */
+/* Visually hidden until focused, then a solid primary pill top-left. */
 .skip-link {
   position: fixed;
   top: 1rem;
   left: 1rem;
   z-index: 9999;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
   transform: translateY(-200%);
   opacity: 0;
   pointer-events: none;
@@ -424,15 +516,7 @@ body {
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
-}
-
-/* ─── Card Hover Animation ─── */
-.card-hover-anim {
-  transition: box-shadow 0.5s ease, transform 0.5s ease;
-}
-.card-hover-anim:hover {
-  box-shadow: inset -20px -20px 28px var(--neo-shadow-light), inset 20px 20px 28px var(--neo-shadow-dark);
-  transform: scale(0.98);
+  outline-color: var(--color-heading);
 }
 
 /* ─── Custom Scrollbar ─── */

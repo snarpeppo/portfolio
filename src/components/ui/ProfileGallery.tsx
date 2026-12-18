@@ -70,7 +70,7 @@ export function ProfileGallery({ images }: ProfileGalleryProps) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="relative aspect-square w-56 md:w-72 lg:w-80">
+      <div className="relative mx-auto aspect-square w-56 md:mx-0 md:w-72 lg:w-80">
         {images.map((img, i) => {
           const isOut = i === outIndex;
           const isReturning = i === returningIndex;
@@ -81,7 +81,7 @@ export function ProfileGallery({ images }: ProfileGalleryProps) {
           return (
             <div
               key={img.src}
-              className={`absolute inset-0 rounded-2xl bg-surface p-2 shadow-elevated-lg ${
+              className={`absolute inset-0 rounded-xl border border-outline-variant/60 bg-card p-2 shadow-soft-lg ${
                 isReturning ? "animate-return-fade" : ""
               }`}
               style={{
@@ -95,7 +95,7 @@ export function ProfileGallery({ images }: ProfileGalleryProps) {
               onAnimationEnd={isReturning ? () => setReturningIndex(null) : undefined}
               aria-hidden={!isTop}
             >
-              <div className="relative h-full w-full overflow-hidden rounded-xl bg-surface-container">
+              <div className="relative h-full w-full overflow-hidden rounded-md bg-surface-container-low">
                 <Image
                   src={img.src}
                   alt={img.alt}

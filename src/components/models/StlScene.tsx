@@ -67,7 +67,7 @@ export function StlScene({ url, onDimensions }: StlSceneProps) {
         scale={[1, 1, 1]}
       >
         <meshStandardMaterial
-          color="#2d7dd2"
+          color="#005da8"
           metalness={0.3}
           roughness={0.6}
           flatShading={false}

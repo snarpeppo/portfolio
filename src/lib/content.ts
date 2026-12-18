@@ -122,6 +122,31 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "olio-emanuela",
+    title: "Olio Emanuela",
+    image: "/images/projectsImg/OlioEmanuela.webp",
+    description:
+      "Concept landing page for a boutique Puglian extra-virgin olive-oil estate — a slow, print-inspired single page built without frameworks or build steps.",
+    details: [
+      "Single-page Italian showcase covering the estate's story, three numbered oils, six-hour milling method, hand-drawn estate map and visit requests",
+      "Print-inspired design system with olive/ivory duotone photography, custom SVG line art and self-hosted Cormorant Garamond + Jost typography",
+      "Vanilla JavaScript interactions: accessible product dialogs, focus-trapped mobile menu, scroll spy, reveal animations and a validated mailto contact form",
+      "Dependency-free static site deployed on AlterVista; WCAG AA contrast, 0 axe-core violations and layouts tested from 320 to 1440 px",
+    ],
+    tags: [
+      "html",
+      "css",
+      "javascript",
+      "svg",
+      "accessibility",
+      "responsive",
+    ],
+    links: {
+      live: "https://mediapedia.altervista.org/",
+    },
+    year: "2026",
+  },
+  {
     slug: "client-scraper",
     title: "clientScraper",
     image: "/images/projectsImg/ClientScraper.webp",
@@ -213,5 +238,4 @@ export const models3d: Model3D[] = [
   },
   
 ];
-
 
