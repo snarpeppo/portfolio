@@ -140,11 +140,11 @@ export default function Home() {
       >
         <FadeIn>
           <Card tone="panel" className="md:p-8">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5 lg:gap-0">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-0">
               {Object.entries(profile.skills).map(([category, items]) => (
                 <div
                   key={category}
-                  className="lg:border-l lg:border-outline-variant/60 lg:px-5 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
+                  className="xl:border-l xl:border-outline-variant/60 xl:px-5 xl:first:border-l-0 xl:first:pl-0 xl:last:pr-0"
                 >
                   <h3 className="mb-3 text-meta text-outline">{category}</h3>
                   <div className="flex flex-wrap gap-2">
