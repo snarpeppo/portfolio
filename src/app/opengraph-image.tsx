@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-// Required for metadata route handlers under `output: "export"` (Next.js 16).
+// Prerender at build time so the OG image is generated once and served statically
+// (fonts are read from ./assets during the build, not at request time).
 export const dynamic = "force-static";
 
 export const alt = "Gabriele Battistata - Fullstack Developer";

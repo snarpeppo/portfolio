@@ -27,8 +27,8 @@ npm run dev        # http://localhost:3000
 | Command | Description |
 |---|---|
 | `npm run dev` | Dev server |
-| `npm run build` | Static export build (writes `out/`) |
-| `npm run start` | Serve `out/` locally on http://localhost:3000 (`serve`) |
+| `npm run build` | Production build (writes `.next/`) |
+| `npm run start` | Serve the production build locally on http://localhost:3000 (`next start`) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
 
@@ -57,32 +57,27 @@ Tailwind v4 `@theme inline` tokens in `src/app/globals.css`. Dark mode is includ
 
 ## Deployment
 
-The site builds as a static export (`output: "export"`):
+The site is a standard Next.js app deployed on [Vercel](https://vercel.com), which
+auto-detects the framework — no `vercel.json` is needed.
 
-```bash
-SITE_URL=https://your.domain npm run build
-```
+1. Import this repository into Vercel under a **Hobby personal account** (Hobby is for
+   personal, non-commercial use; use Pro if the site becomes commercial). The site is
+   public.
+2. Set `SITE_URL=https://<your-domain>` in the **Production** environment (and
+   optionally **Preview**). It is read at build time for metadata, Open Graph, JSON-LD,
+   `sitemap.xml` and `robots.txt`. When unset, the app falls back to Vercel's
+   `VERCEL_PROJECT_PRODUCTION_URL` (the production domain), then to the legacy Vercel
+   domain `https://gabriele-battistata.vercel.app` for local dev/builds. Preview-only
+   `VERCEL_URL` is intentionally ignored.
+3. Add your custom domain in Vercel and point DNS at it — Cloudflare with **DNS-only**
+   records or Vercel nameservers. HSTS is provided by Vercel at the platform level;
+   after the first deploy, verify headers with `curl -I https://<your-domain>`.
+   Security headers (CSP Report-Only, `X-Frame-Options`, `X-Content-Type-Options`,
+   `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`) are set in
+   `next.config.ts`.
 
-The generated static site is written to `out/`; `SITE_URL` is used for metadata,
-`robots.txt` and `sitemap.xml` (configurable in CI via the repository variable
-`SITE_URL`).
+GitHub Actions CI runs lint, typecheck and build on branches; Vercel handles
+deployments, preview URLs and rollback.
 
-The `deploy/` directory contains the deployment kit for the no-VM rootless Podman setup:
-
-- `deploy/Containerfile` + `deploy/Caddyfile` — read-only, non-root Caddy image serving
-  `out/` on HTTP `:8080` inside the container (clean-URL routing, custom 404, cache
-  policy and security headers). Security headers are applied by this Caddyfile; any
-  other host serving `out/` must provide equivalent headers itself.
-- `deploy/quadlet/` — rootless Podman Quadlet units for the `portfolio` pod
-  (`portfolio-web` and `portfolio-tunnel`) with no published host ports.
-- `deploy/nftables/portfolio-guard.nft.in` — UID-scoped nftables egress guard for the
-  `portfolio` user.
-- `deploy/scripts/` — `bootstrap-host.sh` (host packages, `portfolio` user,
-  subuid/subgid, guard installation), `deploy-release.sh <image@sha256:...>` and
-  `verify-isolation.sh`.
-
-Secrets, the DNS domain and Cloudflare Tunnel configuration are intentionally not in
-this repository: the tunnel token is created as the `cloudflared_token` Podman secret
-on the host, and the release workflow publishes the image to GHCR on pushes to
-`master`. The GHCR package must be public for the unauthenticated rootless pull (or
-`portfolio` needs a read-only registry login).
+The homelab deployment kit (Podman + Caddy + Cloudflare Tunnel) is archived on branch
+`deploy/homelab-kit` (PR #1) and is not part of this branch.
