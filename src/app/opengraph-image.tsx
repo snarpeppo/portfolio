@@ -2,6 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
+// Required for metadata route handlers under `output: "export"` (Next.js 16).
+export const dynamic = "force-static";
+
 export const alt = "Gabriele Battistata - Fullstack Developer";
 export const size = {
   width: 1200,

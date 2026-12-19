@@ -1,0 +1,14 @@
+[Unit]
+Description=Portfolio rootless Podman pod (no published ports)
+# Best-effort ordering only: user units cannot reliably order against system units.
+# portfolio-guard.service is an early system service and deploy-release.sh requires it active.
+After=network-online.target portfolio-guard.service
+
+[Pod]
+PodName=portfolio
+# Intentionally no PublishPort: Caddy (:8080) and cloudflared share pod localhost.
+# Nothing is exposed on host ports; public ingress is Cloudflare Tunnel only.
+# Container units own [Service] Restart=always; Podman 5.4.2 ignores that key in .pod files.
+
+[Install]
+WantedBy=default.target

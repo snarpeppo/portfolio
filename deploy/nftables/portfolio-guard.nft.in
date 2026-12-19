@@ -1,0 +1,80 @@
+#!/usr/sbin/nft -f
+# Managed by deploy/scripts/bootstrap-host.sh. Do not edit by hand.
+# Dedicated egress guard for the unprivileged "portfolio" user.
+# Scope: only this table's inet output hook. It never flushes other tables/rulesets
+# and does not touch the host input/forward firewall or rootful Docker networking.
+#
+# DNS allowlist is generated only from IPv4 nameserver entries in /etc/resolv.conf
+# (on the target host this is the Tailscale resolver 100.100.100.100). If resolv.conf
+# changes, re-run bootstrap-host.sh to regenerate and reload this guard.
+#
+# Substitutions rendered by bootstrap-host.sh: portfolio UID, comma-separated IPv4
+# nameservers from /etc/resolv.conf, and the optional host_v4 elements line below.
+
+table inet portfolio_guard
+delete table inet portfolio_guard
+
+table inet portfolio_guard {
+    set dns_v4 {
+        type ipv4_addr
+        elements = { @DNS_V4@ }
+    }
+
+    set blocked_dest_v4 {
+        type ipv4_addr
+        flags interval
+        elements = {
+            0.0.0.0/8,
+            10.0.0.0/8,
+            100.64.0.0/10,   # Tailscale CGNAT, incl. 100.100.100.100
+            127.0.0.0/8,
+            169.254.0.0/16,
+            172.16.0.0/12,
+            192.0.0.0/24,
+            192.0.2.0/24,
+            192.88.99.0/24,  # deprecated 6to4 relay anycast
+            192.168.0.0/16,
+            198.18.0.0/15,
+            198.51.100.0/24,
+            203.0.113.0/24,
+            224.0.0.0/4,
+            240.0.0.0/4     # includes 255.255.255.255 broadcast
+        }
+    }
+
+    set host_v4 {
+        type ipv4_addr
+        flags interval
+        @HOST_V4_ELEMENTS@
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+
+        # Packets not owned by the portfolio UID are out of scope.
+        meta skuid != "@PORTFOLIO_UID@" accept
+
+        # DNS: allow UDP/TCP 53 only to the IPv4 nameservers from /etc/resolv.conf.
+        # Must come before local-destination blocking (e.g. 100.100.100.100/127.0.0.53).
+        ip daddr @dns_v4 udp dport 53 accept
+        ip daddr @dns_v4 tcp dport 53 accept
+
+        # No IPv6 egress for the portfolio user.
+        meta nfproto ipv6 counter drop
+
+        # Block local, private, CGNAT/Tailscale, link-local, reserved and bogon IPv4 destinations.
+        ip daddr @blocked_dest_v4 counter drop
+        ip daddr @host_v4 counter drop
+
+        # Cloudflare Tunnel uses QUIC (UDP 7844) or HTTP/2 over TCP 7844/443.
+        udp dport 7844 accept
+        tcp dport 7844 accept
+
+        # TCP 443: Cloudflare Tunnel fallback + GHCR image pulls (ghcr.io).
+        tcp dport 443 accept
+
+        # Rate-limited visibility into denied egress, followed by an unconditional drop.
+        limit rate 5/minute log prefix "portfolio_guard drop: " level info
+        counter drop
+    }
+}

@@ -1,23 +1,25 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
-const BASE_URL = "https://gabriele-battistata.vercel.app";
+// Required for metadata route handlers under `output: "export"` (Next.js 16).
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: BASE_URL,
+      url: SITE_URL,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
     {
-      url: `${BASE_URL}/projects`,
+      url: `${SITE_URL}/projects`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${BASE_URL}/models`,
+      url: `${SITE_URL}/models`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,

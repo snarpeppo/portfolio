@@ -4,6 +4,7 @@ import "./globals.css";
 import { Nav } from "@/components/ui/Nav";
 import { Footer } from "@/components/ui/Footer";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -18,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gabriele-battistata.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Gabriele Battistata - Portfolio",
     template: "%s | Fullstack Developer Portfolio",
@@ -66,7 +67,7 @@ const personJsonLd = {
     addressCountry: "IT",
   },
   email: "Gabrielebattistata@gmail.com",
-  url: "https://gabriele-battistata.vercel.app",
+  url: SITE_URL,
   sameAs: [
     "https://github.com/snarpeppo",
     "https://www.linkedin.com/in/gabriele-battistata/",

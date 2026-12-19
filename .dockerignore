@@ -1,0 +1,61 @@
+# Build context allowlist in practice: out/ (static export) and deploy/Caddyfile.
+# Never bake dependencies, source, CI metadata, planning files, secrets or logs into the image.
+
+# Dependencies, caches and build output other than out/
+node_modules
+.next
+coverage
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# VCS / CI / tooling metadata
+.git
+.gitignore
+.github
+.kilo
+.planning
+.vercel
+
+# Vault symlinks and local planning files
+AGENTS.md
+CLAUDE.md
+DESIGN.md
+README.md
+task_plan.md
+findings.md
+progress.md
+
+# Host source and project config not needed by the image
+src
+public
+assets
+package.json
+package-lock.json
+eslint.config.mjs
+next.config.ts
+postcss.config.mjs
+tsconfig.json
+
+# Deployment files not needed inside the image
+deploy/scripts
+deploy/quadlet
+deploy/nftables
+
+# Secrets and environment files (never copy into the image)
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+**/secrets
+**/secrets/**
+
+# Logs, OS clutter and editor files
+*.log
+**/*.log
+npm-debug.log*
+.DS_Store
+**/.DS_Store
+**/.idea
+**/.vscode

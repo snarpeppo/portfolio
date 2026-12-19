@@ -1,0 +1,90 @@
+# Caddy configuration for the static Next.js export.
+# Runs read-only, non-root, HTTP-only inside the container on port 8080.
+# TLS is terminated by Cloudflare (cloudflared -> http://localhost:8080).
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		-Server
+		-X-Powered-By
+	}
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	import security_headers
+
+	# Canonical clean URLs (Next.js static export uses trailingSlash: false).
+	# /projects/ -> /projects (the exported out/projects/ directory only holds RSC payloads).
+	@trailingSlash path_regexp trailing ^(.+)/$
+	redir @trailingSlash {re.trailing.1}{?query} 308
+
+	# Long-lived immutable Next.js build assets.
+	@static path /_next/static/*
+	header @static Cache-Control "public, max-age=31536000, immutable"
+
+	# Export HTML (clean routes, /, and explicit .html files): always revalidate.
+	@html {
+		path_regexp html ^(?:/(?:[^./]+(?:/[^./]+)*)?|/.*\.html)$
+		not path /_next/static/* /opengraph-image
+	}
+	header @html Cache-Control "public, max-age=0, must-revalidate"
+
+	# Next.js RSC payloads are .txt files; keep them revalidating and never immutable.
+	@rsc path *.txt
+	header @rsc Cache-Control "public, max-age=0, must-revalidate"
+
+	# SEO files revalidate too (robots.txt would otherwise only match @rsc).
+	@seo path /sitemap.xml /robots.txt
+	header @seo Cache-Control "public, max-age=0, must-revalidate"
+
+	# Images, 3D models, favicon and the extensionless OG image (Next 16 output).
+	@assets path_regexp assets ^/(?:images|3D)/.+$|^/favicon\.(?:svg|ico)$
+	header @assets Cache-Control "public, max-age=86400"
+
+	@opengraph path /opengraph-image
+	header @opengraph {
+		Content-Type "image/png"
+		Cache-Control "public, max-age=86400"
+	}
+
+	# Never serve dotfiles (.env, .git, .DS_Store, ...).
+	@hidden path_regexp hidden (^|/)\.
+	error @hidden 404
+
+	# Prefer route .html files over exported RSC directories (out/projects/ exists),
+	# then serve exact files (assets, .txt, opengraph-image), then directory indexes.
+	try_files {path}.html {path} {path}/
+	file_server {
+		index index.html
+	}
+
+	handle_errors {
+		import security_headers
+		header Cache-Control "no-cache"
+
+		@404 expression {err.status_code} == 404
+		handle @404 {
+			root * /srv
+			rewrite * /404.html
+			file_server
+		}
+
+		handle {
+			respond "{err.status_code} {err.status_text}" {err.status_code}
+		}
+	}
+}
