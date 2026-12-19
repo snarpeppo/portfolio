@@ -4,15 +4,20 @@ interface ChipProps {
   children: ReactNode;
   className?: string;
   active?: boolean;
+  icon?: ReactNode;
 }
 
-export function Chip({ children, className = "", active }: ChipProps) {
+export function Chip({ children, className = "", active, icon }: ChipProps) {
   return (
     <span
-      className={`neo-chip inline-block text-xs uppercase tracking-wider transition-shadow duration-300 ${
-        active ? "text-primary shadow-pressed-sm" : ""
-      } ${className}`}
+      data-active={active || undefined}
+      className={`neo-chip inline-flex items-center gap-1.5 ${active ? "text-primary" : ""} ${className}`}
     >
+      {icon && (
+        <span className="inline-flex shrink-0" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       {children}
     </span>
   );

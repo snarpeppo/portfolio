@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
+import { logo3dFallbackSvgMarkup } from "./Logo3DFallback";
 
 export function Logo3D({ size = 420 }: { size?: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -13,12 +14,28 @@ export function Logo3D({ size = 420 }: { size?: number }) {
     const width = size;
     const height = size;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    let renderer: THREE.WebGLRenderer;
+
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      // WebGL context creation failed — mount the static SVG fallback
+      // instead of crashing. Layout stays identical.
+      const fallback = document.createElement("div");
+      fallback.className = "shrink-0";
+      fallback.style.width = `${size}px`;
+      fallback.style.height = `${size}px`;
+      fallback.innerHTML = logo3dFallbackSvgMarkup(size);
+      container.replaceChildren(fallback);
+      return;
+    }
+
     renderer.setPixelRatio(window.devicePixelRatio || 1);
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
 
     // Create a stylized 3D "Print" object using simple geometries
     const group = new THREE.Group();
@@ -26,7 +43,7 @@ export function Logo3D({ size = 420 }: { size?: number }) {
     // Base cylinder
     const geometry1 = new THREE.CylinderGeometry(1.5, 1.5, 0.5, 32);
     const material1 = new THREE.MeshPhongMaterial({
-      color: 0x2d7dd2,
+      color: 0x005da8,
       shininess: 100,
       transparent: false,
       opacity:1,
@@ -41,7 +58,7 @@ export function Logo3D({ size = 420 }: { size?: number }) {
     ring1.rotation.x = Math.PI / 2;
     ring1.position.y = 0.3;
     group.add(ring1);
-    
+
     const ring2 = new THREE.Mesh(geometry2, material2);
     ring2.rotation.x = Math.PI / 2;
     ring2.position.y = -0.3;
@@ -72,7 +89,16 @@ export function Logo3D({ size = 420 }: { size?: number }) {
 
     camera.position.z = 5;
 
-    let animationId: number;
+    // Under prefers-reduced-motion the model still renders, just without
+    // the rAF spin — a single static frame is drawn instead.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const disposables = [geometry1, geometry2, geometry3, material1, material2, material3];
+
+    let animationId = 0;
+    let running = false;
 
     function animate() {
       animationId = requestAnimationFrame(animate);
@@ -87,11 +113,54 @@ export function Logo3D({ size = 420 }: { size?: number }) {
       renderer.render(scene, camera);
     }
 
-    animate();
+    function start() {
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+        return;
+      }
+      if (running) return;
+      running = true;
+      animationId = requestAnimationFrame(animate);
+    }
+
+    function stop() {
+      if (!running) return;
+      running = false;
+      cancelAnimationFrame(animationId);
+    }
+
+    function syncVisibility() {
+      if (document.visibilityState === "visible") {
+        start();
+      } else {
+        stop();
+      }
+    }
+
+    // Pause the rAF loop when the logo is offscreen or the tab is hidden,
+    // resume when it becomes visible again.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry.isIntersecting) {
+          syncVisibility();
+        } else {
+          stop();
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(container);
+
+    document.addEventListener("visibilitychange", syncVisibility);
 
     return () => {
-      cancelAnimationFrame(animationId);
+      stop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }

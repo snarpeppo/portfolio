@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentRef } from "react";
 import { useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
@@ -15,8 +15,15 @@ export function StlScene({ url, onDimensions }: StlSceneProps) {
   const geometry = useLoader(STLLoader, url);
   const meshRef = useRef<THREE.Mesh>(null);
   const dimsReported = useRef(false);
-  const controlsRef = useRef<any>(null);
+  const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const { camera } = useThree();
+
+  // Evaluated once per mount; these components only render client-side
+  // (inside <Canvas>), so matchMedia is always available here.
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
   useEffect(() => {
     if (!geometry || dimsReported.current) return;
@@ -33,10 +40,12 @@ export function StlScene({ url, onDimensions }: StlSceneProps) {
       maxDim = Math.max(size.x, size.y, size.z);
 
       if (onDimensions) {
+        // After rotateX(-π/2), the vertical height is the original z
+        // extent and the depth is the original y.
         onDimensions({
           width: Math.round(size.x * 10) / 10,
-          depth: Math.round(size.y * 10) / 10,
-          height: Math.round(size.z * 10) / 10,
+          depth: Math.round(size.z * 10) / 10,
+          height: Math.round(size.y * 10) / 10,
         });
       }
     }
@@ -58,7 +67,7 @@ export function StlScene({ url, onDimensions }: StlSceneProps) {
         scale={[1, 1, 1]}
       >
         <meshStandardMaterial
-          color="#2d7dd2"
+          color="#005da8"
           metalness={0.3}
           roughness={0.6}
           flatShading={false}
@@ -69,8 +78,11 @@ export function StlScene({ url, onDimensions }: StlSceneProps) {
       <directionalLight position={[-5, -5, -5]} intensity={0.3} />
       <OrbitControls
         ref={controlsRef}
-        autoRotate
+        autoRotate={!prefersReducedMotion}
         autoRotateSpeed={4}
+        // One-finger drag on touch devices would hijack page scroll:
+        // keep rotate desktop-only; autoRotate still shows the model.
+        enableRotate={!isCoarsePointer}
         enableZoom={false}
         enablePan={false}
         minPolarAngle={Math.PI / 4}

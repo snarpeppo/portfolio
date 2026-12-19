@@ -15,7 +15,6 @@
 
 # next.js
 /.next/
-/out/
 
 # production
 /build
@@ -36,8 +35,11 @@ yarn-error.log*
 # vercel
 .vercel
 
-# markdown files
-*.md
+# planning files (local working memory, not project docs)
+/task_plan.md
+/findings.md
+/progress.md
+/.planning/
 
 # typescript
 *.tsbuildinfo

@@ -3,31 +3,23 @@ import { ReactNode } from "react";
 interface CardProps {
   children: ReactNode;
   className?: string;
-  hover?: boolean;
-  onClick?: () => void;
-  as?: "div" | "article" | "button";
+  /** "card" is the flat white paper surface; "panel" is the tonal grouping surface. */
+  tone?: "card" | "panel";
+  padded?: boolean;
 }
 
 export function Card({
   children,
   className = "",
-  hover = false,
-  onClick,
-  as: Tag = "div",
+  tone = "card",
+  padded = true,
 }: CardProps) {
-  const isInteractive = hover || !!onClick;
-  const baseStyles =
-    "rounded-2xl bg-surface p-6 shadow-elevated card-hover-anim";
+  const toneStyles = tone === "panel" ? "bg-surface-container-low" : "bg-card";
+  const paddingStyles = padded ? "p-6" : "";
 
-  const hoverStyles = `${isInteractive ? " cursor-pointer" : ""}`;
-
-  const Component = Tag;
   return (
-    <Component
-      onClick={onClick}
-      className={`${baseStyles} ${hoverStyles} ${className}`}
-    >
+    <div className={`neo-card ${toneStyles} ${paddingStyles} ${className}`}>
       {children}
-    </Component>
+    </div>
   );
 }

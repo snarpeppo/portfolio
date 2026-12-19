@@ -30,7 +30,11 @@ export class StlErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      return this.props.fallback ?? <StlPlaceholder />;
+      // Distinct failure message so a broken STL never masquerades as
+      // "no preview yet".
+      return this.props.fallback ?? (
+        <StlPlaceholder message="3D preview unavailable" />
+      );
     }
     return this.props.children;
   }

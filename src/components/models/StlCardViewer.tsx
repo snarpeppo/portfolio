@@ -9,9 +9,11 @@ import { StlErrorBoundary } from "./StlErrorBoundary";
 
 interface StlCardViewerProps {
   stlUrl?: string;
+  /** Model title from content data, used for the canvas aria-label. */
+  title?: string;
 }
 
-export function StlCardViewer({ stlUrl }: StlCardViewerProps) {
+export function StlCardViewer({ stlUrl, title }: StlCardViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [dimensions, setDimensions] = useState<{ width: number; depth: number; height: number } | null>(null);
@@ -45,29 +47,51 @@ export function StlCardViewer({ stlUrl }: StlCardViewerProps) {
     setHasError(true);
   }, []);
 
-  if (!stlUrl || hasError) {
+  const ariaLabel = title
+    ? `Interactive 3D preview of ${title}`
+    : "Interactive 3D preview";
+
+  if (!stlUrl) {
     return <StlPlaceholder />;
   }
 
+  if (hasError) {
+    return <StlPlaceholder message="3D preview unavailable" />;
+  }
+
   return (
-    <div ref={containerRef} className="mb-4 overflow-hidden rounded-xl shadow-pressed-sm">
-      <div className="aspect-square w-full bg-surface-container-low">
+    <div ref={containerRef} className="mb-4">
+      <div
+        className="neo-media relative aspect-square w-full border border-outline-variant/60"
+        role="img"
+        aria-label={ariaLabel}
+      >
         {inView ? (
-          <StlErrorBoundary onError={handleError}>
-            <Canvas
-              dpr={[1, 1.5]}
-              gl={{
-                antialias: true,
-                powerPreference: "low-power",
-              }}
-              camera={{ position: [3, 2, 5], fov: 30 }}
-              style={{ width: "100%", height: "100%" }}
-            >
-              <Suspense fallback={null}>
-                <StlScene url={stlUrl} onDimensions={handleDimensions} />
-              </Suspense>
-            </Canvas>
-          </StlErrorBoundary>
+          <>
+            <StlErrorBoundary onError={handleError}>
+              <Canvas
+                dpr={[1, 1.5]}
+                gl={{
+                  antialias: true,
+                  powerPreference: "low-power",
+                }}
+                camera={{ position: [3, 2, 5], fov: 30 }}
+                style={{ width: "100%", height: "100%" }}
+              >
+                <Suspense fallback={null}>
+                  <StlScene url={stlUrl} onDimensions={handleDimensions} />
+                </Suspense>
+              </Canvas>
+            </StlErrorBoundary>
+            {/* DOM elements can't live inside <Canvas>, so the loading
+                placeholder is an overlay; dimensions are reported only
+                after the STL loads, which removes it. */}
+            {!dimensions && (
+              <div className="absolute inset-0">
+                <StlPlaceholder />
+              </div>
+            )}
+          </>
         ) : (
           <div className="flex aspect-square items-center justify-center">
             <svg
@@ -80,6 +104,7 @@ export function StlCardViewer({ stlUrl }: StlCardViewerProps) {
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M12 2L2 7v10l10 5 10-5V7l-10-5z" />
               <path d="M2 7l10 5 10-5" />
@@ -88,13 +113,15 @@ export function StlCardViewer({ stlUrl }: StlCardViewerProps) {
           </div>
         )}
       </div>
-      {dimensions && (
-        <div className="px-3 py-2 text-xs text-on-surface-variant">
+      {/* min-h reserves the row so the dimensions line appearing after load
+          doesn't shift the card layout. */}
+      <div className="min-h-8 px-1 py-2 text-meta text-outline">
+        {dimensions && (
           <span>
             {dimensions.width} × {dimensions.depth} × {dimensions.height} mm
           </span>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

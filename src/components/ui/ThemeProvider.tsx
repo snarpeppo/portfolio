@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+  ReactNode,
+} from "react";
 
 type Theme = "light" | "dark";
 
@@ -18,29 +24,80 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
+/* ─── External theme store (localStorage + OS preference backed) ─── */
+let currentTheme: Theme = "light";
+let themeInitialized = false;
+const themeListeners = new Set<() => void>();
+
+function readStoredTheme(): Theme {
+  // The inline theme script in layout.tsx already validated localStorage
+  // (garbage → matchMedia fallback), applied .dark, and recorded the
+  // resolved value as data-theme on <html> before first paint. Reading
+  // that attribute here keeps the toggle consistent with what is on
+  // screen — no re-derivation, no double application.
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
+}
+
+function ensureThemeInitialized() {
+  if (!themeInitialized) {
+    currentTheme = readStoredTheme();
+    themeInitialized = true;
+  }
+}
+
+function subscribeToTheme(listener: () => void) {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+}
+
+function setStoredTheme(next: Theme) {
+  currentTheme = next;
+  themeInitialized = true;
+  try {
+    localStorage.setItem("theme", next);
+  } catch {
+    // Storage may be unavailable (e.g. private mode) — theme still applies for the session.
+  }
+  themeListeners.forEach((listener) => listener());
+}
+
+function getThemeSnapshot(): Theme {
+  ensureThemeInitialized();
+  return currentTheme;
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
+
+/* ─── Provider ─── */
+const mountedSubscribe = () => () => {};
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
+
+  // Client-only "mounted" flag: false during SSR/hydration, true after.
+  const mounted = useSyncExternalStore(
+    mountedSubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
-    setMounted(true);
-    const stored = localStorage.getItem("theme") as Theme | null;
-    if (stored) {
-      setTheme(stored);
-      document.documentElement.classList.toggle("dark", stored === "dark");
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const initial = prefersDark ? "dark" : "light";
-      setTheme(initial);
-      document.documentElement.classList.toggle("dark", initial === "dark");
-    }
-  }, []);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    localStorage.setItem("theme", next);
-    document.documentElement.classList.toggle("dark", next === "dark");
+    setStoredTheme(theme === "light" ? "dark" : "light");
   };
 
   // Prevent flash of wrong theme

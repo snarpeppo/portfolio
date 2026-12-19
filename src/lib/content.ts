@@ -5,7 +5,9 @@ export const profile = {
   location: "Turin, Italy",
   yearsOfExperience: "5+ years",
   tagline:
-    "I build web applications and enterprise platforms that digitize complex processes, integrate critical data, and support large-scale operations — but that's not all.",
+    "I build web applications and enterprise platforms that digitize complex processes, integrate critical data, and support large-scale operations.",
+  taglineHook:
+    "— but that's not all: I also 3D-print, shoot film, and ride my motorcycle whenever I can.",
   bio: [
     "Outside of work, I spend my time on 3D modeling and printing, photography (both digital and analog), and riding my motorcycle whenever I can. I'm naturally curious about how things work and enjoy building them, whether it's software or more hands-on projects.",
     "In my free time, I like coding small tools and personal projects — especially when the idea sparks my curiosity or the process of building it is enjoyable. Sometimes they're useful, other times they exist simply because I felt like making them."
@@ -90,6 +92,18 @@ export const profile = {
   ],
 };
 
+// ─── Profile gallery images (contextual alt text per image) ───
+export interface ProfileImage {
+  src: string;
+  alt: string;
+}
+
+export const profileImages: ProfileImage[] = [
+  { src: "/images/profile-1.jpg", alt: "Portrait of Gabriele Battistata" },
+  { src: "/images/profile-2.jpg", alt: "Gabriele Battistata working at his desk" },
+  { src: "/images/profile-3.jpg", alt: "Gabriele Battistata at the 3D printing workbench" },
+];
+
 // ─── Projects ───
 export interface Project {
   slug: string;
@@ -108,9 +122,34 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "olio-emanuela",
+    title: "Olio Emanuela",
+    image: "/images/projectsImg/OlioEmanuela.webp",
+    description:
+      "Concept landing page for a boutique Puglian extra-virgin olive-oil estate — a slow, print-inspired single page built without frameworks or build steps.",
+    details: [
+      "Single-page Italian showcase covering the estate's story, three numbered oils, six-hour milling method, hand-drawn estate map and visit requests",
+      "Print-inspired design system with olive/ivory duotone photography, custom SVG line art and self-hosted Cormorant Garamond + Jost typography",
+      "Vanilla JavaScript interactions: accessible product dialogs, focus-trapped mobile menu, scroll spy, reveal animations and a validated mailto contact form",
+      "Dependency-free static site deployed on AlterVista; WCAG AA contrast, 0 axe-core violations and layouts tested from 320 to 1440 px",
+    ],
+    tags: [
+      "html",
+      "css",
+      "javascript",
+      "svg",
+      "accessibility",
+      "responsive",
+    ],
+    links: {
+      live: "https://mediapedia.altervista.org/",
+    },
+    year: "2026",
+  },
+  {
     slug: "client-scraper",
     title: "clientScraper",
-    image: "images/projectsImg/ClientScraper.png",
+    image: "/images/projectsImg/ClientScraper.webp",
     description:
       "Automated lead generation tool that identifies local businesses without a proper website and prioritizes them for outbound sales activities.",
     details: [
@@ -136,7 +175,7 @@ export const projects: Project[] = [
   {
     slug: "esp32-weather-station",
     title: "Weather Display for M5Stack",
-    image: "images/projectsImg/WeatherM5Atom.webp",
+    image: "/images/projectsImg/WeatherM5Atom.webp",
     description: "M5Stack project that connects to Wi-Fi, fetches weather data from a remote endpoint, and displays different LED animations based on atmospheric conditions.",
     details: [
       "Automatic Wi-Fi connection with fallback to a secondary network in case of failure",
@@ -199,5 +238,4 @@ export const models3d: Model3D[] = [
   },
   
 ];
-
 
