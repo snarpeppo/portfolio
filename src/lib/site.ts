@@ -1,5 +1,15 @@
 const LEGACY_SITE_URL = "https://gabriele-battistata.vercel.app";
 
+/** Registro's home base. Single source for clock, coords and metadata copy. */
+export const BERLIN = {
+  city: "Berlin",
+  country: "DE",
+  countryName: "Germany",
+  timeZone: "Europe/Berlin",
+  coordinates: "52.5200° N, 13.4050° E",
+  coordinatesCompact: "52.5200°N, 13.4050°E",
+} as const;
+
 /**
  * Normalizes an environment value to a bare http(s) origin.
  * Accepts bare hosts (e.g. Vercel's "portfolio.vercel.app") by prepending

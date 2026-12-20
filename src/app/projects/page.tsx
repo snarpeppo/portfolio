@@ -1,89 +1,363 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
-import { Section } from "@/components/ui/Section";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
+import { Band } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
-import { FadeIn } from "@/components/ui/FadeIn";
-import { projects } from "@/lib/content";
-import { getTechIcon } from "@/lib/tech-icons";
+import { Chip } from "@/components/ui/Chip";
+import { IndexRail, type IndexRailItem } from "@/components/ui/IndexRail";
+import { cssVars, formatTags, pad2 } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
+import { profile, projects } from "@/lib/content";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects",
-  description: "A showcase of my web development projects.",
+  description:
+    "Selected builds by Gabriele Battistata: Olio Emanuela, clientScraper and Weather Display for M5Stack — documented as spec sheets.",
+  path: "/projects",
+});
+
+const PROJECT_IMAGE_DIMS: Record<
+  string,
+  { width: number; height: number; center?: boolean }
+> = {
+  "olio-emanuela": { width: 1600, height: 900 },
+  "client-scraper": { width: 1632, height: 963 },
+  "esp32-weather-station": { width: 800, height: 800, center: true },
 };
+
+const liveCount = projects.filter((project) => project.links.live).length;
+const openSourceCount = projects.filter(
+  (project) => !project.links.live && project.links.github
+).length;
+const projectYears = projects.map((project) => Number(project.year));
+const yearsRange = `${Math.min(...projectYears)} — ${Math.max(...projectYears)}`;
+
+const railItems: IndexRailItem[] = projects.map((project, i) => ({
+  id: project.slug,
+  index: pad2(i + 1),
+  label: project.title,
+}));
 
 export default function ProjectsPage() {
   return (
-    <Section
-      title="Projects"
-      subtitle="A curated selection of what I've built."
-    >
-      <h1 className="sr-only">Projects</h1>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-        {projects.map((project, i) => (
-          <FadeIn key={project.slug} delay={i * 80} className="md:col-span-6">
-            <Card padded={false} className="flex h-full flex-col overflow-hidden">
-              {project.image && (
-                <div className="relative aspect-video w-full overflow-hidden bg-surface-container-low">
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 588px"
-                    loading="lazy"
-                  />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-6">
-                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                  <h3 className="min-w-0 text-headline text-heading">
-                    {project.title}
-                  </h3>
-                  <span className="shrink-0 text-meta text-outline">{project.year}</span>
-                </div>
-                <p className="mb-4 text-body text-on-surface-variant">
-                  {project.description}
-                </p>
-                <ul className="mb-6 space-y-3">
-                  {project.details.map((item, iIdx) => (
-                    <li
-                      key={iIdx}
-                      className="flex gap-3 text-body text-on-surface-variant"
+    <>
+      {/* ─── Page head ─── */}
+      <div className="meta-band">
+        <div className="container meta-band-inner">
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 60 })}
+          >
+            <span className="meta-key">[Index]</span>{" "}
+            <span className="meta-val">{pad2(projects.length)} Projects</span>
+          </p>
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 110 })}
+          >
+            <span className="meta-key">[Status]</span>{" "}
+            <span className="meta-val">
+              {pad2(liveCount)} Live · {pad2(openSourceCount)} Open source
+            </span>
+          </p>
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 160 })}
+          >
+            <span className="meta-key">[Years]</span>{" "}
+            <span className="meta-val">{yearsRange}</span>
+          </p>
+        </div>
+      </div>
+
+      <div className="container page-head">
+        <div className="page-title-row">
+          <h1
+            className="page-title"
+            id="page-title"
+            data-load="rise"
+            style={cssVars({ "--d": 120 })}
+          >
+            Projects
+          </h1>
+          <p
+            className="page-count"
+            aria-hidden="true"
+            data-load="rise"
+            style={cssVars({ "--d": 200 })}
+          >
+            ({pad2(projects.length)})
+          </p>
+        </div>
+        <p
+          className="page-sub body-lg"
+          data-load="rise"
+          style={cssVars({ "--d": 240 })}
+        >
+          Everything that shipped: a boutique olive-oil estate landing page, an
+          automated lead-generation tool and a connected weather display.
+        </p>
+      </div>
+
+      {/* ─── Index table ─── */}
+      <nav
+        className="ptable-wrap"
+        id="index"
+        aria-label="Projects index"
+        data-load="rule"
+        style={cssVars({ "--d": 280 })}
+      >
+        <div
+          className="ptable ptable-head bleed-row"
+          aria-hidden="true"
+          data-load="rise"
+          style={cssVars({ "--d": 320 })}
+        >
+          <span>#</span>
+          <span>Project</span>
+          <span>Stack</span>
+          <span>Year</span>
+          <span>Status</span>
+          <span className="ptable-arrow">→</span>
+        </div>
+
+        {projects.map((project, i) => {
+          const isLive = Boolean(project.links.live);
+          const status = isLive ? "Live" : "Open source";
+          const dotClass = isLive ? "dot" : "dot dot--source";
+          const stackLabel = project.stack.join(" · ");
+
+          return (
+            <a
+              key={project.slug}
+              className="ptable ptable-row bleed-row"
+              href={`#${project.slug}`}
+              data-load="rise"
+              style={cssVars({ "--d": 360 + i * 50 })}
+            >
+              <span className="ptable-num">{pad2(i + 1)}</span>
+              <span className="ptable-project">
+                <span className="ptable-title">{project.title}</span>
+                <span className="ptable-sub">
+                  <span>{stackLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{project.year}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="ptable-sub-status">
+                    <span className={dotClass} aria-hidden="true" />
+                    {status}
+                  </span>
+                </span>
+              </span>
+              <span className="ptable-stack">{stackLabel}</span>
+              <span className="ptable-year">{project.year}</span>
+              <span className="ptable-status">
+                <span className={dotClass} aria-hidden="true" />
+                {status}
+              </span>
+              <span className="ptable-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          );
+        })}
+      </nav>
+
+      {/* ─── Break: index → spec sheets ─── */}
+      <div className="sheets-intro" data-reveal="band">
+        <div className="container">
+          <p className="sheets-intro-inner" data-reveal="rise">
+            <span className="sheets-intro-key">[Spec sheets]</span>
+            <span className="sheets-intro-meta" aria-hidden="true">
+              01 — {pad2(projects.length)}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* ─── Project spec sheets ─── */}
+      {projects.map((project, i) => {
+        const dims = PROJECT_IMAGE_DIMS[project.slug] ?? {
+          width: 1600,
+          height: 900,
+        };
+        const specReveal = {
+          "data-reveal": "rise",
+          "data-reveal-group": `sheet-${i + 1}`,
+          "data-reveal-delay": "100",
+        } as const;
+        const headGroup = `sheet-head-${i + 1}`;
+        const titleId = `sheet-${project.slug}-title`;
+        const hasLive = Boolean(project.links.live);
+        const primaryHref = project.links.live ?? project.links.github;
+        const primaryLabel = hasLive ? "Visit live site" : "View on GitHub";
+
+        return (
+          <section
+            key={project.slug}
+            id={project.slug}
+            className="project-sheet"
+            data-reveal="band"
+            data-spy-section=""
+            aria-labelledby={titleId}
+          >
+            <div className="container">
+              <div className="sheet-head">
+                <h2
+                  className="sheet-title"
+                  id={titleId}
+                  data-reveal="rise"
+                  data-reveal-group={headGroup}
+                >
+                  <span className="band-index">[{pad2(i + 1)}]</span>{" "}
+                  {project.title}{" "}
+                  <span className="sheet-year">· {project.year}</span>
+                </h2>
+                <p
+                  className="sheet-links"
+                  data-reveal="rise"
+                  data-reveal-group={headGroup}
+                >
+                  {project.links.live ? (
+                    <a
+                      className="text-link"
+                      href={project.links.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-outline" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mb-6 border-t border-outline-variant/60 pt-4">
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <Chip key={tag} icon={getTechIcon(tag)}>
+                      Live site{" "}
+                      <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+                    </a>
+                  ) : null}
+                  {project.links.github ? (
+                    <a
+                      className="text-link"
+                      href={project.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GitHub{" "}
+                      <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+                    </a>
+                  ) : null}
+                </p>
+              </div>
+
+              <div className="sheet-grid">
+                <figure className="sheet-media" data-reveal="media">
+                  {project.image ? (
+                    <Image
+                      src={project.image}
+                      alt={project.title}
+                      width={dims.width}
+                      height={dims.height}
+                      sizes="(max-width: 980px) 100vw, 56vw"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      className={dims.center ? "img-center" : undefined}
+                    />
+                  ) : null}
+                </figure>
+
+                <div className="sheet-spec">
+                  <p className="sheet-lead" {...specReveal}>
+                    {project.description}
+                  </p>
+
+                  <h3 className="spec-label" {...specReveal}>
+                    Details
+                  </h3>
+                  <ol className="detail-list" {...specReveal}>
+                    {project.details.map((detail, detailIndex) => (
+                      <li key={detailIndex} className="detail-row">
+                        <span className="detail-num" aria-hidden="true">
+                          {pad2(detailIndex + 1)}
+                        </span>
+                        <span className="detail-text">{detail}</span>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <h3 className="spec-label" {...specReveal}>
+                    Stack
+                  </h3>
+                  <ul
+                    className="tokens"
+                    aria-label={`${project.title} stack`}
+                    {...specReveal}
+                  >
+                    {formatTags(project.tags).map((tag) => (
+                      <Chip key={tag} as="li">
                         {tag}
                       </Chip>
                     ))}
+                  </ul>
+
+                  <div className="sheet-actions" {...specReveal}>
+                    {primaryHref ? (
+                      <Button variant="accent" href={primaryHref}>
+                        {primaryLabel}{" "}
+                        <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+                      </Button>
+                    ) : null}
+                    <Button variant="outline" href="#index">
+                      Back to index{" "}
+                      <span className="arrow arrow--up" aria-hidden="true">↑</span>
+                    </Button>
                   </div>
                 </div>
-                <div className="mt-auto flex flex-wrap gap-3">
-                  {project.links.live && (
-                    <Button variant="primary" href={project.links.live}>
-                      Live Site{" "}
-                      <span aria-hidden="true">↗</span>
-                    </Button>
-                  )}
-                  {project.links.github && (
-                    <Button href={project.links.github}>
-                      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
-                    </Button>
-                  )}
-                </div>
               </div>
-            </Card>
-          </FadeIn>
-        ))}
-      </div>
-    </Section>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* ─── Contact strip ─── */}
+      <Band
+        id="contact"
+        index="06"
+        title="Contact"
+        dark
+        spy
+        className="contact-strip"
+        meta={
+          <p className="status-pill">
+            <span className="dot" aria-hidden="true" />
+            Available for work
+          </p>
+        }
+      >
+        <div className="container">
+          <div className="contact-strip-row">
+            <a
+              className="contact-email"
+              href={`mailto:${profile.email}`}
+              data-reveal="rise"
+              data-reveal-group="contact"
+            >
+              {profile.email}
+            </a>
+            <div
+              className="contact-strip-socials"
+              data-reveal="rise"
+              data-reveal-group="contact"
+            >
+              <Button variant="outline" href={profile.social.github}>
+                GitHub{" "}
+                <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+              </Button>
+              <Button variant="outline" href={profile.social.linkedin}>
+                LinkedIn{" "}
+                <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Band>
+
+      <IndexRail items={railItems} label="Project sections" />
+    </>
   );
 }

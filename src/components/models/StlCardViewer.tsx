@@ -1,27 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
-import { StlScene } from "./StlScene";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StlPlaceholder } from "./StlPlaceholder";
 import { StlErrorBoundary } from "./StlErrorBoundary";
+import type { StlDrawingKind } from "./StlDrawing";
+import { useTheme } from "@/components/ui/ThemeProvider";
+
+// Heavy renderer chunk (three.js + R3F) arrives only when the viewer is near
+// the viewport; SSR is skipped and a static drawing stands in meanwhile.
+const StlCanvas = dynamic(
+  () => import("./StlCanvas").then((mod) => mod.StlCanvas),
+  { ssr: false, loading: () => null }
+);
+
+const MESH_COLOR_LIGHT = "#0B4FD6";
+const MESH_COLOR_DARK = "#7FA5FF";
 
 interface StlCardViewerProps {
   stlUrl?: string;
-  /** Model title from content data, used for the canvas aria-label. */
+  /** Model title from content data, used for the stage aria-label. */
   title?: string;
+  /** Catalogue tag shown top-left: "CAT. 01" */
+  catalog?: string;
+  /** Technical drawing shown before/without the live canvas. */
+  drawing?: StlDrawingKind;
 }
 
-export function StlCardViewer({ stlUrl, title }: StlCardViewerProps) {
+export function StlCardViewer({
+  stlUrl,
+  title,
+  catalog = "CAT.",
+  drawing = "dispenser",
+}: StlCardViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  const [dimensions, setDimensions] = useState<{ width: number; depth: number; height: number } | null>(null);
+  const [dimensions, setDimensions] = useState<{
+    width: number;
+    depth: number;
+    height: number;
+  } | null>(null);
   const [hasError, setHasError] = useState(false);
+  const { theme } = useTheme();
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !stlUrl) return;
+    // Without IntersectionObserver the static drawing stays as the fallback.
+    if (!("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -47,81 +73,78 @@ export function StlCardViewer({ stlUrl, title }: StlCardViewerProps) {
     setHasError(true);
   }, []);
 
-  const ariaLabel = title
-    ? `Interactive 3D preview of ${title}`
-    : "Interactive 3D preview";
-
-  if (!stlUrl) {
-    return <StlPlaceholder />;
-  }
-
-  if (hasError) {
-    return <StlPlaceholder message="3D preview unavailable" />;
-  }
+  const ariaLabel = title ? `3D preview of ${title}` : "3D preview";
+  const showCanvas = inView && !hasError && Boolean(stlUrl);
+  const meshColor = theme === "dark" ? MESH_COLOR_DARK : MESH_COLOR_LIGHT;
 
   return (
-    <div ref={containerRef} className="mb-4">
+    <div className="job-media">
       <div
-        className="neo-media relative aspect-square w-full border border-outline-variant/60"
+        ref={containerRef}
+        className="job-viewer"
+        data-reveal="media"
         role="img"
         aria-label={ariaLabel}
       >
-        {inView ? (
-          <>
-            <StlErrorBoundary onError={handleError}>
-              <Canvas
-                dpr={[1, 1.5]}
-                gl={{
-                  antialias: true,
-                  powerPreference: "low-power",
-                }}
-                camera={{ position: [3, 2, 5], fov: 30 }}
-                style={{ width: "100%", height: "100%" }}
-              >
-                <Suspense fallback={null}>
-                  <StlScene url={stlUrl} onDimensions={handleDimensions} />
-                </Suspense>
-              </Canvas>
-            </StlErrorBoundary>
-            {/* DOM elements can't live inside <Canvas>, so the loading
-                placeholder is an overlay; dimensions are reported only
-                after the STL loads, which removes it. */}
-            {!dimensions && (
-              <div className="absolute inset-0">
-                <StlPlaceholder />
-              </div>
-            )}
-          </>
+        {showCanvas ? (
+          <StlErrorBoundary
+            onError={handleError}
+            fallback={
+              <StlPlaceholder
+                drawing={drawing}
+                message="3D preview unavailable"
+              />
+            }
+          >
+            <StlCanvas
+              url={stlUrl as string}
+              meshColor={meshColor}
+              onDimensions={handleDimensions}
+            />
+          </StlErrorBoundary>
         ) : (
-          <div className="flex aspect-square items-center justify-center">
-            <svg
-              className="mx-auto text-outline-variant"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 2L2 7v10l10 5 10-5V7l-10-5z" />
-              <path d="M2 7l10 5 10-5" />
-              <path d="M12 22V12" />
-            </svg>
-          </div>
+          <StlPlaceholder
+            drawing={drawing}
+            message={
+              hasError || !stlUrl
+                ? !stlUrl
+                  ? "STL file unavailable"
+                  : "3D preview unavailable"
+                : undefined
+            }
+          />
         )}
+
+        {showCanvas && !dimensions ? <StlPlaceholder drawing={drawing} /> : null}
+
+        <span className="viewer-tag viewer-tag--tl" aria-hidden="true">
+          {catalog}
+        </span>
+        <span className="viewer-tag viewer-tag--br" aria-hidden="true">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.75" />
+            <path d="M13.4 2.7v2.9h-2.9" />
+          </svg>
+          Drag to rotate
+        </span>
       </div>
-      {/* min-h reserves the row so the dimensions line appearing after load
-          doesn't shift the card layout. */}
-      <div className="min-h-8 px-1 py-2 text-meta text-outline">
-        {dimensions && (
-          <span>
-            {dimensions.width} × {dimensions.depth} × {dimensions.height} mm
-          </span>
-        )}
-      </div>
+
+      {/* min-height reserves the row so the dimensions appearing after load
+          never shifts the job sheet layout. */}
+      <p className="job-dims" aria-hidden={dimensions ? undefined : true}>
+        {dimensions
+          ? `${dimensions.width} × ${dimensions.depth} × ${dimensions.height} mm`
+          : "\u00A0"}
+      </p>
     </div>
   );
 }

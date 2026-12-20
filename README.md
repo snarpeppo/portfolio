@@ -1,19 +1,26 @@
 # Gabriele Battistata — Portfolio
 
-Personal CV portfolio of a fullstack developer from Turin, Italy. Built with a custom
-Soft Clarity design system — minimal surfaces with restrained neumorphic accents (see
-[DESIGN.md](./DESIGN.md)).
+Personal CV portfolio of a full stack developer from Berlin, Germany. Built with a
+custom **REGISTRO** design system — the portfolio as a working engineering ledger:
+ruled rows, bracket indexes, print-job sheets, a live Berlin clock and a dark
+“night shift” contact band (see [DESIGN.md](./DESIGN.md)).
 
-**Live routes:** `/` (hero + CV), `/projects` (project showcase), `/models` (interactive
-3D-printable models with an in-browser STL viewer).
+**Live routes:** `/` (hero + CV ledger), `/projects` (project spec sheets),
+`/models` (interactive 3D-printable models documented as print job sheets, with an
+in-browser STL viewer).
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router) + TypeScript (strict)
-- **Styling:** Tailwind CSS v4 with custom Soft Clarity design tokens in `globals.css`
-- **3D Viewer:** Three.js via React Three Fiber (lazy-initialized, with error boundary)
-- **Content:** Structured content in `src/lib/content.ts` (upgradable to MDX —
-  `next-mdx-remote` is reserved for a future blog)
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript (strict)
+- **Styling:** Tailwind CSS v4 with REGISTRO raw tokens + `@theme inline` bridge in
+  `src/app/globals.css` (semantic component classes, no CSS-in-JS)
+- **Fonts:** Geist + JetBrains Mono via `next/font/google` (self-hosted, no CLS)
+- **3D:** Three.js via React Three Fiber — spinning 3D mark in the header
+  (lazy, SVG fallback, reduced-motion static frame) and an STL viewer split into a
+  lazy renderer chunk with error boundary
+- **Motion:** one dependency-free `MotionController` module (IntersectionObserver +
+  rAF) plus CSS keyframes/transitions — no animation libraries
+- **Content:** Structured content in `src/lib/content.ts` (no CMS required)
 
 ## Getting Started
 
@@ -36,24 +43,41 @@ npm run dev        # http://localhost:3000
 
 ```
 src/
-  app/            # Routes: /, /projects, /models (+ layout, globals.css)
-  components/ui/  # Component library (Card, Button, Chip, Nav, ...)
-  components/models/  # STL viewer (StlCardViewer, StlScene, error boundary)
-  lib/            # content.ts (all site content), tech-icons.tsx
-public/           # Images, 3D models (.stl), favicon
+  app/            # Routes: /, /projects, /models (+ layout, globals.css, 404/error, OG image)
+  components/ui/  # Nav, Footer, Band, Button, Chip, Container, Clock, Logo3D*,
+                  # SpecimenRack, CopyEmailButton, IndexRail, MotionController, ThemeProvider
+  components/models/  # STL viewer: StlCardViewer, lazy StlCanvas, StlScene,
+                      # StlDrawing/StlPlaceholder, error boundary
+  lib/            # content.ts (all site content), site.ts (SITE_URL, BERLIN),
+                  # metadata.ts (per-route canonical + OG/Twitter), tech-icons.tsx, format.ts
+public/           # Images, 3D models (.stl)
 ```
 
 ## Content Workflow
 
 All profile/project/model content lives in `src/lib/content.ts`. Edit that file to
-update the site — no CMS required.
+update the site — no CMS required. Location, clock timezone and coordinates are
+centralised in `src/lib/site.ts` (`BERLIN`).
 
-## Design System
+## Design System — REGISTRO
 
-The Soft Clarity token system (colors, typography, surfaces, tactile elevation, shapes)
-is specified in [DESIGN.md](./DESIGN.md) and implemented as CSS custom properties +
-Tailwind v4 `@theme inline` tokens in `src/app/globals.css`. Dark mode is included via
-`.dark` class tokens.
+The REGISTRO token system (Ledger light + Night shift dark, typography, ruled
+layout, components, motion budget, Berlin copy) is specified in
+[DESIGN.md](./DESIGN.md) and implemented as raw CSS custom properties + Tailwind v4
+`@theme inline` tokens in `src/app/globals.css`.
+
+- **Theme contract:** inline pre-paint script + `.dark` class + `data-theme` +
+  `ThemeProvider`; `color-scheme` per theme; no theme library.
+- **Motion:** `data-load` hero sequence, `data-reveal` / `data-reveal-group` scroll
+  reveals, rule draws, curtain media reveals, count-up (`5+`), live Berlin clock
+  (`Europe/Berlin`, CET/CEST), IndexRail scroll-spy on home and `/projects`, status
+  dot pulse, direction-aware specimen rack, animated mobile sheet. Reduced motion,
+  no-JS and print are handled explicitly (all hidden states are scoped to `.js`).
+- **Berlin relocation:** metadata/OG/Twitter/JSON-LD, footer colophon, live clock and
+  coordinates all reference Berlin, Germany (`52.5200° N, 13.4050° E`).
+- **Accessibility:** WCAG 2.2 AA focus-visible + hover parity, skip link, one h1 per
+  page, labelled landmarks/live regions, keyboard rack, Esc/focus-return mobile
+  menu, reduced-motion overrides.
 
 ## Deployment
 

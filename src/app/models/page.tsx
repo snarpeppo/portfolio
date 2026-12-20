@@ -1,89 +1,247 @@
-import { Metadata } from "next";
-import { Section } from "@/components/ui/Section";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
-import { FadeIn } from "@/components/ui/FadeIn";
+import type { Metadata } from "next";
+import { Band } from "@/components/ui/Band";
+import { Button } from "@/components/ui/Button";
 import { StlCardViewer } from "@/components/models/StlCardViewer";
-import { getTechIcon } from "@/lib/tech-icons";
-import { models3d } from "@/lib/content";
+import type { StlDrawingKind } from "@/components/models/StlDrawing";
+import { cssVars, pad2 } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
+import { models3d, profile } from "@/lib/content";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "3D Models",
   description:
-    "A gallery of 3D models I've designed — from functional prints to artistic pieces.",
+    "3D models by Gabriele Battistata: a Coffee Capsule Dispenser and a 1/18 Burago Model Display, documented as print job sheets.",
+  path: "/models",
+});
+
+const DRAWING_BY_MODEL: Record<string, StlDrawingKind> = {
+  "coffe-dispenser": "dispenser",
+  "burago-skadis-display": "burago",
 };
 
+const categories = [...new Set(models3d.map((model) => model.category))];
+const toolList = [...new Set(models3d.map((model) => model.tools).filter(Boolean))];
+const materialList = [
+  ...new Set(models3d.map((model) => model.filament).filter(Boolean)),
+];
+const toolsLabel = toolList.join(" · ") || "Fusion 360";
+const materialsLabel = materialList.join(" · ") || "PLA";
+const toolsAndMaterials = `${toolsLabel} · ${materialsLabel}`;
+
 export default function ModelsPage() {
-  // Group models by category
-  const categories = [...new Set(models3d.map((m) => m.category))];
-
   return (
-    <Section
-      title="3D Models"
-      subtitle="Things I've designed and printed — drag to rotate, download the STL."
-    >
-      <h1 className="sr-only">3D Models</h1>
-      {categories.map((category) => (
-        <div key={category} className="mb-12 last:mb-0">
-          <h3 className="mb-5 text-meta text-outline">
-            {category}
-          </h3>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-            {models3d
-              .filter((m) => m.category === category)
-              .map((model, i) => (
-                <FadeIn key={model.id} delay={i * 80} className="md:col-span-4">
-                  <Card className="flex h-full flex-col">
-                    <StlCardViewer stlUrl={model.stlUrl} title={model.title} />
+    <>
+      {/* ─── Page head ─── */}
+      <div className="meta-band">
+        <div className="container meta-band-inner">
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 60 })}
+          >
+            <span className="meta-key">[Fabrication log]</span>{" "}
+            <span className="meta-val">{pad2(models3d.length)} Models</span>
+          </p>
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 110 })}
+          >
+            <span className="meta-key">[Tools]</span>{" "}
+            <span className="meta-val">{toolsAndMaterials}</span>
+          </p>
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 160 })}
+          >
+            <span className="meta-key">[Files]</span>{" "}
+            <span className="meta-val">
+              {pad2(models3d.length)} STL downloads
+            </span>
+          </p>
+        </div>
+      </div>
 
-                    <h4 className="mb-1 text-headline text-heading">
-                      {model.title}
-                    </h4>
-                    <p className="mb-3 flex-1 text-body text-on-surface-variant line-clamp-2">
-                      {model.description}
-                    </p>
+      <div className="container page-head">
+        <div className="page-title-row">
+          <h1
+            className="page-title"
+            id="page-title"
+            data-load="rise"
+            style={cssVars({ "--d": 120 })}
+          >
+            3D Models
+          </h1>
+          <p
+            className="page-count"
+            aria-hidden="true"
+            data-load="rise"
+            style={cssVars({ "--d": 200 })}
+          >
+            ({pad2(models3d.length)})
+          </p>
+        </div>
+        <p
+          className="page-sub body-lg"
+          data-load="rise"
+          style={cssVars({ "--d": 240 })}
+        >
+          Functional parts designed in {toolsLabel} and printed in{" "}
+          {materialsLabel} — documented like print job sheets.
+        </p>
+      </div>
 
-                    <div className="border-t border-outline-variant/60 pt-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap gap-2">
-                          {model.tags.map((tag) => (
-                            <Chip key={tag} icon={getTechIcon(tag)}>
-                              {tag}
-                            </Chip>
-                          ))}
+      {/* ─── Category bands + print job sheets ─── */}
+      {categories.map((category) => {
+        const items = models3d.filter((model) => model.category === category);
+        const headingId = `cat-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const firstJobNo = pad2(models3d.indexOf(items[0]) + 1);
+
+        return (
+          <Band
+            key={category}
+            className="cat-band"
+            headingId={headingId}
+            title={
+              <>
+                {category}{" "}
+                <span className="cat-count">— {pad2(items.length)}</span>
+              </>
+            }
+            meta={`[Print job ${firstJobNo}]`}
+          >
+            <div className="container">
+              {items.map((model) => {
+                const jobNumber = models3d.indexOf(model) + 1;
+                const catNo = pad2(jobNumber);
+                const jobReveal = {
+                  "data-reveal": "rise",
+                  "data-reveal-group": `job-${jobNumber}`,
+                  "data-reveal-delay": "100",
+                } as const;
+                const titleId = `model-${model.id}`;
+
+                return (
+                  <article
+                    key={model.id}
+                    className="job"
+                    aria-labelledby={titleId}
+                  >
+                    <StlCardViewer
+                      stlUrl={model.stlUrl}
+                      title={model.title}
+                      catalog={`CAT. ${catNo}`}
+                      drawing={DRAWING_BY_MODEL[model.id] ?? "dispenser"}
+                    />
+
+                    <div className="job-spec">
+                      <p className="job-code" {...jobReveal}>
+                        <span className="job-code-tag">CAT. {catNo}</span> —
+                        Print job sheet
+                      </p>
+                      <h3 className="job-title" id={titleId} {...jobReveal}>
+                        {model.title}
+                      </h3>
+                      <p className="job-desc" {...jobReveal}>
+                        {model.description}
+                      </p>
+
+                      <dl className="spec-list" {...jobReveal}>
+                        <div className="spec-row">
+                          <dt>Category</dt>
+                          <dd>{model.category}</dd>
                         </div>
-                        {model.stlUrl && (
+                        <div className="spec-row">
+                          <dt>Date</dt>
+                          <dd>{model.date.slice(0, 7)}</dd>
+                        </div>
+                        <div className="spec-row">
+                          <dt>Tools</dt>
+                          <dd>{model.tools ?? toolsLabel}</dd>
+                        </div>
+                        <div className="spec-row">
+                          <dt>Materials</dt>
+                          <dd>{model.filament ?? materialsLabel}</dd>
+                        </div>
+                        <div className="spec-row">
+                          <dt>File</dt>
+                          <dd>
+                            STL{" "}
+                            {model.fileSize ? (
+                              <span className="spec-dim">
+                                · {model.fileSize}
+                              </span>
+                            ) : null}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {model.stlUrl ? (
+                        <div className="job-actions" {...jobReveal}>
                           <a
+                            className="pill pill--accent"
                             href={model.stlUrl}
                             download
-                            className="neo-button inline-flex items-center gap-1.5 px-3 py-1.5"
                             aria-label={`Download STL file for ${model.title}`}
                           >
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                              <polyline points="7 10 12 15 17 10" />
-                              <line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                            STL
+                            Download STL{" "}
+                            <span className="arrow arrow--down" aria-hidden="true">
+                              ↓
+                            </span>
                           </a>
-                        )}
-                      </div>
+                        </div>
+                      ) : null}
                     </div>
-                  </Card>
-                </FadeIn>
-              ))}
+                  </article>
+                );
+              })}
+            </div>
+          </Band>
+        );
+      })}
+
+      {/* ─── Contact strip ─── */}
+      <Band
+        id="contact"
+        index="06"
+        title="Contact"
+        dark
+        className="contact-strip"
+        meta={
+          <p className="status-pill">
+            <span className="dot" aria-hidden="true" />
+            Available for work
+          </p>
+        }
+      >
+        <div className="container">
+          <div className="contact-strip-row">
+            <a
+              className="contact-email"
+              href={`mailto:${profile.email}`}
+              data-reveal="rise"
+              data-reveal-group="contact"
+            >
+              {profile.email}
+            </a>
+            <div
+              className="contact-strip-socials"
+              data-reveal="rise"
+              data-reveal-group="contact"
+            >
+              <Button variant="outline" href={profile.social.github}>
+                GitHub{" "}
+                <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+              </Button>
+              <Button variant="outline" href={profile.social.linkedin}>
+                LinkedIn{" "}
+                <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+              </Button>
+            </div>
           </div>
         </div>
-      ))}
-    </Section>
+      </Band>
+    </>
   );
 }

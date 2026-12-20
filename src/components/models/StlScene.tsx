@@ -8,10 +8,16 @@ import * as THREE from "three";
 
 interface StlSceneProps {
   url: string;
-  onDimensions?: (dimensions: { width: number; depth: number; height: number }) => void;
+  /** Registro accent passed down from the React tree (theme aware). */
+  meshColor: string;
+  onDimensions?: (dimensions: {
+    width: number;
+    depth: number;
+    height: number;
+  }) => void;
 }
 
-export function StlScene({ url, onDimensions }: StlSceneProps) {
+export function StlScene({ url, meshColor, onDimensions }: StlSceneProps) {
   const geometry = useLoader(STLLoader, url);
   const meshRef = useRef<THREE.Mesh>(null);
   const dimsReported = useRef(false);
@@ -54,20 +60,20 @@ export function StlScene({ url, onDimensions }: StlSceneProps) {
 
     // Dynamically position camera based on model size
     const dist = Math.max(maxDim * 1.8, 3);
-    (camera as THREE.PerspectiveCamera).position.set(dist * 0.6, dist * 0.3, dist);
+    (camera as THREE.PerspectiveCamera).position.set(
+      dist * 0.6,
+      dist * 0.3,
+      dist
+    );
     camera.lookAt(0, 0, 0);
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
   }, [geometry, onDimensions, camera]);
 
   return (
     <>
-      <mesh
-        ref={meshRef}
-        geometry={geometry}
-        scale={[1, 1, 1]}
-      >
+      <mesh ref={meshRef} geometry={geometry} scale={[1, 1, 1]}>
         <meshStandardMaterial
-          color="#005da8"
+          color={meshColor}
           metalness={0.3}
           roughness={0.6}
           flatShading={false}

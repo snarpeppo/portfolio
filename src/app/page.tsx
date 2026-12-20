@@ -1,290 +1,624 @@
-import { Section } from "@/components/ui/Section";
+import type { Metadata } from "next";
 import Image from "next/image";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
+import Link from "next/link";
+import { Fragment } from "react";
+import { Band } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
-import { FadeIn } from "@/components/ui/FadeIn";
-import { ProfileGallery } from "@/components/ui/ProfileGallery";
+import { Chip } from "@/components/ui/Chip";
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { IndexRail, type IndexRailItem } from "@/components/ui/IndexRail";
+import { SpecimenRack } from "@/components/ui/SpecimenRack";
 import { getTechIcon } from "@/lib/tech-icons";
+import { cssVars, formatTags, pad2 } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
+import { BERLIN } from "@/lib/site";
 import { profile, projects, profileImages } from "@/lib/content";
+
+export const metadata: Metadata = pageMetadata({
+  title: null,
+  description:
+    "Full Stack Developer from Berlin with 5+ years of experience. I build modern web applications, open-source tools, and 3D models.",
+  path: "/",
+});
+
+const homeRail: IndexRailItem[] = [
+  { id: "profile", index: "01", label: "Profile" },
+  { id: "stack", index: "02", label: "Stack" },
+  { id: "work", index: "03", label: "Work log" },
+  { id: "builds", index: "04", label: "Selected builds" },
+  { id: "education", index: "05", label: "Education" },
+  { id: "contact", index: "06", label: "Contact" },
+];
+
+// Intrinsic dimensions for the three project plates (no layout shift).
+const PROJECT_IMAGE_DIMS: Record<
+  string,
+  { width: number; height: number; center?: boolean }
+> = {
+  "olio-emanuela": { width: 1600, height: 900 },
+  "client-scraper": { width: 1632, height: 963 },
+  "esp32-weather-station": { width: 800, height: 800, center: true },
+};
+
+// The hero statement + tagline are the two halves of profile.tagline.
+const [statementRaw, taglineRest] = profile.tagline.split(", integrate");
+const statement = statementRaw.endsWith(".") ? statementRaw : `${statementRaw}.`;
+const heroTagline = `— integrate${taglineRest}`;
+const statementWords = statement.split(" ");
+const accentFrom = Math.max(
+  0,
+  statementWords.findIndex((word) => word.toLowerCase().startsWith("digitize"))
+);
+
+const skillRows = Object.entries(profile.skills);
+const skillCount = skillRows.reduce((total, [, items]) => total + items.length, 0);
+const yearsValue = Number.parseInt(profile.yearsOfExperience, 10) || 5;
+const yearsSuffix = profile.yearsOfExperience.includes("+") ? "+" : "";
+const firstRole = profile.experience[0];
+const lastRole = profile.experience[profile.experience.length - 1];
+const workMeta = `${lastRole.period.split(" ")[0]} — Present · ${firstRole.company}`;
+
+// Flatten the work log once so ledger numbers (EXP.01, PRJ.01, …) are pure.
+const experienceLog = (() => {
+  let prjCount = 0;
+  return profile.experience.map((exp, expIndex) => ({
+    role: exp.role,
+    company: exp.company,
+    period: exp.period,
+    expNo: pad2(expIndex + 1),
+    projects: exp.projects.map((project) => {
+      const title =
+        "title" in project && typeof project.title === "string"
+          ? project.title
+          : null;
+      const meta =
+        "meta" in project && typeof project.meta === "string"
+          ? project.meta
+          : null;
+      if (title) prjCount += 1;
+      return {
+        title,
+        meta,
+        prjNo: title ? pad2(prjCount) : null,
+        items: project.items,
+      };
+    }),
+  }));
+})();
 
 export default function Home() {
   return (
     <>
       {/* ─── Hero ─── */}
-      <Section className="pt-24 md:pt-32">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-          {/* Left: Text — staggered: pitch first, actions 300ms later */}
-          <div className="order-2 md:order-1 md:col-span-7">
-            <FadeIn variant="fade-in-up">
-              <p className="mb-5 text-meta text-outline">
-                {profile.location} &middot; {profile.yearsOfExperience}
-              </p>
-              <h1 className="text-display text-heading">
-                {profile.name.split(" ")[0]}{" "}
-                <span className="text-primary">{profile.name.split(" ")[1]}</span>
-              </h1>
-              <p className="mt-4 text-body-lg text-on-surface-variant">
-                {profile.role}
-              </p>
-              <p className="mt-4 max-w-2xl text-body-lg text-on-surface">
-                {profile.tagline}
-              </p>
-              <p className="mt-3 max-w-2xl text-body text-on-surface-variant">
-                {profile.taglineHook}
-              </p>
-            </FadeIn>
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="meta-band">
+          <div className="container meta-band-inner">
+            <p
+              className="meta-cell"
+              data-load="rise"
+              style={cssVars({ "--d": 60 })}
+            >
+              <span className="meta-key">[Location]</span>{" "}
+              <span className="meta-val">
+                {BERLIN.city}, {BERLIN.country} ({BERLIN.coordinatesCompact})
+              </span>
+            </p>
+            <p
+              className="meta-cell"
+              data-load="rise"
+              style={cssVars({ "--d": 110 })}
+            >
+              <span className="meta-key">[Role]</span>{" "}
+              <span className="meta-val">{profile.role}</span>
+            </p>
+            <p
+              className="meta-cell"
+              data-load="rise"
+              style={cssVars({ "--d": 160 })}
+            >
+              <span className="meta-key">[Experience]</span>{" "}
+              <span className="meta-val">{profile.yearsOfExperience}</span>
+            </p>
+          </div>
+        </div>
 
-            <FadeIn variant="fade-in-up" delay={300} className="mt-8">
-              <div className="flex flex-wrap gap-4">
-                <Button variant="primary" href={`mailto:${profile.email}`}>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <p
+              className="eyebrow"
+              data-load="rise"
+              style={cssVars({ "--d": 150 })}
+            >
+              <span className="eyebrow-index">[00]</span> — Portfolio
+            </p>
+            <h1 className="hero-statement" id="hero-title">
+              {statementWords.map((word, i) => (
+                <Fragment key={`${word}-${i}`}>
+                  {i > 0 ? " " : null}
+                  <span
+                    className={`w${i >= accentFrom ? " hero-accent" : ""}`}
+                    data-load="word"
+                    style={cssVars({ "--d": 180, "--i": i })}
                   >
-                    <rect x="1" y="3" width="14" height="10" rx="2" />
-                    <path d="M1 4l7 5 7-5" />
-                  </svg>
-                  Contact Me
-                </Button>
+                    {word}
+                  </span>
+                </Fragment>
+              ))}
+            </h1>
+            <p
+              className="hero-tagline body-lg"
+              data-load="rise"
+              style={cssVars({ "--d": 320, "--rise": "10px" })}
+            >
+              {heroTagline}
+            </p>
+
+            <div className="hero-actions">
+              <Button
+                variant="accent"
+                href={`mailto:${profile.email}`}
+                data-load="rise"
+                style={cssVars({ "--d": 360, "--rise": "8px" })}
+              >
+                Contact me
+              </Button>
+              <Button
+                variant="outline"
+                href="/projects"
+                data-load="rise"
+                style={cssVars({ "--d": 420, "--rise": "8px" })}
+              >
+                Projects <span className="arrow" aria-hidden="true">→</span>
+              </Button>
+              <span className="hero-links">
                 <a
+                  className="text-link"
                   href={profile.social.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="neo-button-icon inline-flex size-[46px] items-center justify-center"
-                  aria-label="GitHub"
+                  data-load="rise"
+                  style={cssVars({ "--d": 480, "--rise": "8px" })}
                 >
-                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
+                  GitHub <span className="arrow arrow--ne" aria-hidden="true">↗</span>
                 </a>
                 <a
+                  className="text-link"
                   href={profile.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="neo-button-icon inline-flex size-[46px] items-center justify-center"
-                  aria-label="LinkedIn"
+                  data-load="rise"
+                  style={cssVars({ "--d": 540, "--rise": "8px" })}
                 >
-                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
+                  LinkedIn <span className="arrow arrow--ne" aria-hidden="true">↗</span>
                 </a>
-                <Button href="/projects">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  >
-                    <path d="M2 4l6 4 6-4M2 8l6 4 6-4" />
-                  </svg>
-                  My Projects
-                </Button>
-              </div>
-            </FadeIn>
+              </span>
+            </div>
           </div>
 
-          {/* Right: Profile Gallery — 150ms after the pitch */}
-          <div className="order-1 md:order-2 md:col-span-5 md:justify-self-end md:self-start">
-            <FadeIn variant="scale-in" delay={150}>
-              <ProfileGallery images={profileImages} />
-            </FadeIn>
+          <div className="hero-aside">
+            <SpecimenRack images={profileImages} />
           </div>
         </div>
-      </Section>
 
-      {/* ─── Bio ─── */}
-      <Section title="About Me" subtitle="A bit about my journey.">
-        {/* Quick Stats Row */}
-        <FadeIn>
-          <div className="mb-10 grid grid-cols-1 border-y border-outline-variant/60 md:mb-12 md:grid-cols-3">
-            <div className="py-5 md:py-6 md:pr-8">
-              <p className="text-headline text-heading">{profile.yearsOfExperience.replace("+", "")}<span>+</span></p>
-              <p className="mt-1 text-label text-on-surface-variant">Years of Experience</p>
-            </div>
-            <div className="border-t border-outline-variant/60 py-5 md:border-l md:border-t-0 md:px-8 md:py-6">
-              <p className="text-headline text-heading">Enterprise</p>
-              <p className="mt-1 text-label text-on-surface-variant">Applications</p>
-            </div>
-            <div className="border-t border-outline-variant/60 py-5 md:border-l md:border-t-0 md:py-6 md:pl-8">
-              <p className="text-headline text-heading">Full Stack</p>
-              <p className="mt-1 text-label text-on-surface-variant">Frontend + Backend</p>
+        <div className="human-row">
+          <div className="container">
+            <div
+              className="rule-row human-row-inner"
+              data-reveal="row"
+            >
+              <span className="row-index" aria-hidden="true">—</span>
+              <p className="row-key">[Off the clock]</p>
+              <p className="row-value human-value">
+                3D printing · film photography · motorcycles{" "}
+                <span className="human-quote">
+                  — &ldquo;whenever I can.&rdquo;
+                </span>
+              </p>
             </div>
           </div>
-        </FadeIn>
-
-        {/* Bio paragraphs — two 6-column items */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-          <FadeIn className="flex md:col-span-6" delay={200}>
-            <Card tone="panel" className="flex w-full flex-col text-body text-on-surface-variant md:p-8">
-              <p className="grow">{profile.bio[0]}</p>
-            </Card>
-          </FadeIn>
-          <FadeIn className="flex md:col-span-6" delay={300}>
-            <Card tone="panel" className="flex w-full flex-col text-body text-on-surface-variant md:p-8">
-              <p className="grow">{profile.bio[1]}</p>
-            </Card>
-          </FadeIn>
         </div>
+      </section>
 
-      </Section>
-
-      {/* ─── Skills ─── */}
-      <Section
-        title="Skills & Tools"
-        subtitle="Technologies I work with every day."
+      {/* ─── [01] Profile ─── */}
+      <Band
+        id="profile"
+        index="01"
+        title="Profile"
+        spy
+        meta={
+          <p className="band-meta">
+            <span className="meta-key">[Role]</span>{" "}
+            <span className="meta-val">{profile.role}</span>
+          </p>
+        }
       >
-        <FadeIn>
-          <Card tone="panel" className="md:p-8">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-0">
-              {Object.entries(profile.skills).map(([category, items]) => (
-                <div
-                  key={category}
-                  className="xl:border-l xl:border-outline-variant/60 xl:px-5 xl:first:border-l-0 xl:first:pl-0 xl:last:pr-0"
+        <div className="container">
+          <div className="profile-grid">
+            <div className="stats">
+              <div
+                className="stat"
+                data-reveal="row"
+                data-reveal-group="stats"
+              >
+                <p
+                  className="stat-value"
+                  data-count={yearsValue}
+                  data-count-suffix={yearsSuffix}
                 >
-                  <h3 className="mb-3 text-meta text-outline">{category}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {items.map((skill) => (
-                      <Chip key={skill} icon={getTechIcon(skill)}>
-                        {skill}
-                      </Chip>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                  {yearsValue}
+                  {yearsSuffix}
+                </p>
+                <p className="stat-key">[Years of experience]</p>
+              </div>
+              <div
+                className="stat"
+                data-reveal="row"
+                data-reveal-group="stats"
+              >
+                <p className="stat-value">Enterprise</p>
+                <p className="stat-key">[Applications]</p>
+              </div>
+              <div
+                className="stat"
+                data-reveal="row"
+                data-reveal-group="stats"
+              >
+                <p className="stat-value">Full stack</p>
+                <p className="stat-key">[Frontend + backend]</p>
+              </div>
             </div>
-          </Card>
-        </FadeIn>
-      </Section>
 
-      {/* ─── Experience ─── */}
-      <Section
-        title="Experience"
-        subtitle="Places I've worked and things I've built."
+            <div className="bio">
+              <p
+                className="bio-label"
+                data-reveal="rise"
+                data-reveal-group="bio"
+              >
+                [Bio]
+              </p>
+              <p
+                className="bio-lead"
+                data-reveal="rise"
+                data-reveal-group="bio"
+              >
+                {profile.bio[0]}
+              </p>
+              <p
+                className="bio-body"
+                data-reveal="rise"
+                data-reveal-group="bio"
+              >
+                {profile.bio[1]}
+              </p>
+            </div>
+          </div>
+        </div>
+      </Band>
+
+      {/* ─── [02] Stack ─── */}
+      <Band
+        id="stack"
+        index="02"
+        title="Stack"
+        spy
+        meta={`${pad2(skillRows.length)} categories · ${skillCount} tools`}
       >
-        <div className="space-y-8">
-          {profile.experience.map((exp, i) => (
-            <FadeIn key={i} delay={i * 100}>
-              <Card tone="panel" className="md:p-8">
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-                  <div className="md:col-span-4">
-                    <h3 className="text-headline text-heading">
-                      {exp.role}
-                    </h3>
-                    <p className="mt-1 text-body text-on-surface-variant">
-                      {exp.company}
-                    </p>
-                    <p className="mt-4 text-meta text-outline">
-                      {exp.period}
-                    </p>
-                  </div>
-                  <div className="space-y-6 md:col-span-8">
-                    {exp.projects.map((project, pIdx) => (
+        <div className="container">
+          <ul className="rows">
+            {skillRows.map(([category, skills], i) => (
+              <li
+                key={category}
+                className="rule-row stack-row"
+                data-reveal="row"
+                data-reveal-group="stack"
+              >
+                <span className="row-index" aria-hidden="true">
+                  {pad2(i + 1)}
+                </span>
+                <div className="row-key">
+                  <span className="stack-name">{category}</span>
+                  <span className="stack-count">
+                    {pad2(skills.length)} skills
+                  </span>
+                </div>
+                <ul
+                  className="tokens row-value"
+                  aria-label={`${category} skills`}
+                >
+                  {skills.map((skill) => (
+                    <Chip
+                      key={skill}
+                      as="li"
+                      icon={getTechIcon(skill)}
+                    >
+                      {skill}
+                    </Chip>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Band>
+
+      {/* ─── [03] Work log ─── */}
+      <Band id="work" index="03" title="Work log" spy meta={workMeta}>
+        <div className="container">
+          <div className="log">
+            {experienceLog.map((exp, expIndex) => (
+              <Fragment key={`${exp.role}-${expIndex}`}>
+                <div
+                  className="rule-row log-row log-role"
+                  data-reveal="row"
+                  data-reveal-group="log"
+                >
+                  <span className="row-index" aria-hidden="true">
+                    EXP.{exp.expNo}
+                  </span>
+                  <p className="row-key log-period">[{exp.period}]</p>
+                  <h3 className="row-value log-title">
+                    {exp.role}{" "}
+                    <span className="log-company">— {exp.company}</span>
+                  </h3>
+                </div>
+
+                {exp.projects.map((project, projectIndex) => (
+                  <Fragment key={projectIndex}>
+                    {project.title && project.prjNo ? (
                       <div
-                        key={pIdx}
-                        className={pIdx > 0 ? "border-t border-outline-variant/60 pt-6" : ""}
+                        className="rule-row log-row log-project"
+                        data-reveal="row"
+                        data-reveal-group="log"
                       >
-                        {"title" in project && project.title && (
-                          <h4 className="mb-3 text-title-sm text-heading">
-                            {project.title}
-                          </h4>
-                        )}
-                        <ul className="space-y-4">
-                          {project.items.map((item, iIdx) => (
-                            <li
-                              key={iIdx}
-                              className="flex gap-3 text-body text-on-surface-variant"
-                            >
-                              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-outline" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <span className="row-index" aria-hidden="true">
+                          PRJ.{project.prjNo}
+                        </span>
+                        <h4 className="row-key log-project-title">
+                          {project.title}
+                        </h4>
+                        {project.meta ? (
+                          <p className="row-value log-project-meta">
+                            {project.meta}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {project.items.map((item, itemIndex) => (
+                      <div
+                        key={itemIndex}
+                        className="rule-row log-row log-sub"
+                        data-reveal="row"
+                        data-reveal-group="log"
+                      >
+                        <span className="row-index" aria-hidden="true" />
+                        <span className="row-key log-dash" aria-hidden="true">
+                          —
+                        </span>
+                        <p className="row-value log-bullet">{item}</p>
                       </div>
                     ))}
-                  </div>
-                </div>
-              </Card>
-            </FadeIn>
-          ))}
+                  </Fragment>
+                ))}
+              </Fragment>
+            ))}
+          </div>
         </div>
-      </Section>
+      </Band>
 
-      {/* ─── Featured Projects ─── */}
-      <Section
-        title="Featured Projects"
-        subtitle="Selected work from my portfolio."
+      {/* ─── [04] Selected builds ─── */}
+      <Band
+        id="builds"
+        index="04"
+        title="Selected builds"
+        spy
+        meta={
+          <Link className="arrow-link" href="/projects">
+            All projects <span className="arrow" aria-hidden="true">→</span>
+          </Link>
+        }
       >
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-          {projects.slice(0, 4).map((project, i) => (
-            <FadeIn key={project.slug} delay={i * 80} className="md:col-span-6">
-              <Card padded={false} className="flex h-full flex-col overflow-hidden">
-                {project.image && (
-                  <div className="relative aspect-video w-full overflow-hidden bg-surface-container-low">
+        <nav className="index-table" aria-label="Selected builds index">
+          {projects.map((project, i) => (
+            <Link
+              key={project.slug}
+              href={`/projects#${project.slug}`}
+              className="index-row bleed-row"
+              data-reveal="row"
+              data-reveal-group="index"
+            >
+              <span className="index-num">[{pad2(i + 1)}]</span>
+              <span className="index-title">{project.title}</span>
+              <span className="index-meta">
+                {project.kind} · {project.year}
+              </span>
+              <span className="index-view">
+                View <span className="arrow" aria-hidden="true">→</span>
+              </span>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="container plates">
+          {projects.map((project, i) => {
+            const flip = i % 2 === 1;
+            const dims = PROJECT_IMAGE_DIMS[project.slug] ?? {
+              width: 1600,
+              height: 900,
+            };
+            const plateReveal = {
+              "data-reveal": "rise",
+              "data-reveal-group": `plate-${i + 1}`,
+              "data-reveal-delay": "100",
+            } as const;
+            const plateTitleId = `plate-${project.slug}-title`;
+
+            return (
+              <article
+                key={project.slug}
+                className={`plate${flip ? " plate--flip" : ""}`}
+                aria-labelledby={plateTitleId}
+              >
+                <div className="plate-media" data-reveal="media">
+                  {project.image ? (
                     <Image
                       src={project.image}
                       alt={project.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 588px"
+                      width={dims.width}
+                      height={dims.height}
+                      sizes="(max-width: 980px) 100vw, 56vw"
                       loading="lazy"
+                      decoding="async"
+                      className={dims.center ? "img-center" : undefined}
                     />
-                  </div>
-                )}
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                    <h3 className="min-w-0 text-headline text-heading">
-                      {project.title}
-                    </h3>
-                    <span className="shrink-0 text-meta text-outline">{project.year}</span>
-                  </div>
-                  <p className="mb-4 flex-1 text-body text-on-surface-variant">
+                  ) : null}
+                </div>
+
+                <div className="plate-spec">
+                  <p className="plate-code" {...plateReveal}>
+                    PL. {pad2(i + 1)}
+                  </p>
+                  <h3
+                    className="plate-title"
+                    id={plateTitleId}
+                    {...plateReveal}
+                  >
+                    {project.title}
+                  </h3>
+                  <p className="plate-desc" {...plateReveal}>
                     {project.description}
                   </p>
-                  <div className="border-t border-outline-variant/60 pt-4">
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map((tag) => (
-                        <Chip key={tag} icon={getTechIcon(tag)}>
-                          {tag}
-                        </Chip>
-                      ))}
+
+                  <dl className="spec-list" {...plateReveal}>
+                    <div className="spec-row">
+                      <dt>Year</dt>
+                      <dd>{project.year}</dd>
                     </div>
+                    <div className="spec-row">
+                      <dt>Stack</dt>
+                      <dd>{formatTags(project.tags).join(" · ")}</dd>
+                    </div>
+                    <div className="spec-row">
+                      <dt>Links</dt>
+                      <dd>
+                        <span className="spec-links">
+                          {project.links.live ? (
+                            <a
+                              className="spec-link"
+                              href={project.links.live}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Live site{" "}
+                              <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+                            </a>
+                          ) : null}
+                          {project.links.github ? (
+                            <a
+                              className="spec-link"
+                              href={project.links.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              GitHub{" "}
+                              <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+                            </a>
+                          ) : null}
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="plate-actions" {...plateReveal}>
+                    <Button variant="accent" href={`/projects#${project.slug}`}>
+                      Open project{" "}
+                      <span className="arrow" aria-hidden="true">→</span>
+                    </Button>
                   </div>
                 </div>
-              </Card>
-            </FadeIn>
-          ))}
+              </article>
+            );
+          })}
         </div>
-        <FadeIn delay={320}>
-          <div className="mt-8 text-center">
-            <Button href="/projects">View All Projects &rarr;</Button>
-          </div>
-        </FadeIn>
-      </Section>
+      </Band>
 
-      {/* ─── Education ─── */}
-      <Section
-        title="Education"
-        className="pb-24 md:pb-32"
-      >
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
+      {/* ─── [05] Education ─── */}
+      <Band id="education" index="05" title="Education" spy>
+        <div className="container">
           {profile.education.map((edu, i) => (
-            <FadeIn key={i} delay={i * 100} className="md:col-span-6">
-              <Card tone="panel" className="h-full md:p-8">
-                <h3 className="text-headline text-heading">
-                  {edu.degree}
-                </h3>
-                <p className="mt-2 text-body text-on-surface-variant">{edu.school}</p>
-                <p className="mt-4 text-meta text-outline">{edu.period}</p>
-              </Card>
-            </FadeIn>
+            <div
+              key={`${edu.degree}-${i}`}
+              className="rule-row edu-row"
+              data-reveal="row"
+            >
+              <span className="row-index" aria-hidden="true">
+                EDU.{pad2(i + 1)}
+              </span>
+              <p className="row-key edu-period">[{edu.period}]</p>
+              <div className="row-value">
+                <h3 className="edu-degree">{edu.degree}</h3>
+                <p className="edu-school">{edu.school}</p>
+              </div>
+            </div>
           ))}
         </div>
-      </Section>
+      </Band>
+
+      {/* ─── [06] Contact (night-shift band) ─── */}
+      <Band
+        id="contact"
+        index="06"
+        title="Contact"
+        dark
+        spy
+        className="contact-band"
+        meta={
+          <p className="status-pill">
+            <span className="dot" aria-hidden="true" />
+            Available for work
+          </p>
+        }
+      >
+        <div className="container">
+          <p
+            className="contact-label"
+            data-reveal="rise"
+            data-reveal-group="contact"
+          >
+            [Email]
+          </p>
+          <div
+            className="contact-email-row"
+            data-reveal="rise"
+            data-reveal-group="contact"
+          >
+            <a
+              className="contact-email"
+              href={`mailto:${profile.email}`}
+            >
+              {profile.email}
+            </a>
+            <CopyEmailButton email={profile.email} />
+          </div>
+
+          <div
+            className="contact-socials"
+            data-reveal="rise"
+            data-reveal-group="contact"
+          >
+            <Button variant="outline" href={profile.social.github}>
+              GitHub{" "}
+              <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+            </Button>
+            <Button variant="outline" href={profile.social.linkedin}>
+              LinkedIn{" "}
+              <span className="arrow arrow--ne" aria-hidden="true">↗</span>
+            </Button>
+          </div>
+        </div>
+      </Band>
+
+      <IndexRail items={homeRail} />
     </>
   );
 }

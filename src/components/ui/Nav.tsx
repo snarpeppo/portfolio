@@ -2,176 +2,311 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import dynamic from "next/dynamic";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type TransitionEvent,
+} from "react";
 import { useTheme } from "./ThemeProvider";
-import { Logo3DFallback } from "./Logo3DFallback";
-
-// three.js is heavy and WebGL-only: load it lazily on the client, with a
-// static SVG placeholder of identical dimensions to avoid layout shift.
-const Logo3D = dynamic(() => import("./Logo3D").then((mod) => mod.Logo3D), {
-  ssr: false,
-  loading: () => <Logo3DFallback size={64} />,
-});
+import { Clock } from "./Clock";
+import { Logo3DLoader } from "./Logo3DLoader";
+import { Button } from "./Button";
+import { cssVars } from "@/lib/format";
 
 const navLinks = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Index" },
   { href: "/projects", label: "Projects" },
-  { href: "/models", label: "3D Models" },
+  { href: "/models", label: "Models" },
 ];
 
-export function Nav() {
+type MenuState = "closed" | "opening" | "open" | "closing";
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function Nav({ email }: { email: string }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
+  const [menuState, setMenuState] = useState<MenuState>("closed");
+  const menuStateRef = useRef<MenuState>("closed");
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const openRafRef = useRef<number | null>(null);
+  const returnFocusRef = useRef(false);
+
+  const setMenu = useCallback((next: MenuState) => {
+    menuStateRef.current = next;
+    setMenuState(next);
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (openRafRef.current !== null) {
+      window.cancelAnimationFrame(openRafRef.current);
+      openRafRef.current = null;
+    }
+  }, []);
+
+  const finishClose = useCallback(
+    (returnFocus: boolean) => {
+      clearTimers();
+      setMenu("closed");
+      returnFocusRef.current = false;
+      if (returnFocus) buttonRef.current?.focus();
+    },
+    [clearTimers, setMenu]
+  );
+
+  const openMenu = useCallback(() => {
+    clearTimers();
+    returnFocusRef.current = false;
+    if (prefersReducedMotion()) {
+      setMenu("open");
+      return;
+    }
+    setMenu("opening");
+    openRafRef.current = window.requestAnimationFrame(() => {
+      openRafRef.current = window.requestAnimationFrame(() => {
+        openRafRef.current = null;
+        setMenu("open");
+      });
+    });
+  }, [clearTimers, setMenu]);
+
+  const closeMenu = useCallback(
+    (returnFocus = false, immediate = false) => {
+      if (menuStateRef.current === "closed") return;
+      clearTimers();
+      returnFocusRef.current = returnFocus;
+      if (immediate || prefersReducedMotion()) {
+        finishClose(returnFocus);
+        return;
+      }
+      setMenu("closing");
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        finishClose(returnFocus);
+      }, 220);
+    },
+    [clearTimers, finishClose, setMenu]
+  );
+
+  const toggleMenu = () => {
+    const current = menuStateRef.current;
+    if (current === "closed" || current === "closing") openMenu();
+    else closeMenu(false);
+  };
+
+  const onMenuTransitionEnd = (event: TransitionEvent<HTMLElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.propertyName !== "opacity") return;
+    if (menuStateRef.current === "closing") finishClose(returnFocusRef.current);
+  };
+
+  // Keep the ref in sync with state (including render-phase resets).
+  useEffect(() => {
+    menuStateRef.current = menuState;
+  }, [menuState]);
+
+  // Close synchronously when the route changes (render-phase reset).
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    if (menuState !== "closed") setMenuState("closed");
+  }
+
+  // Escape closes the sheet and returns focus to the toggle.
+  useEffect(() => {
+    if (menuState === "closed") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeMenu(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuState, closeMenu]);
+
+  // Close without animating when crossing to the desktop header.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 981px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) closeMenu(false, true);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [closeMenu]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  const menuOpen = menuState === "open" || menuState === "opening";
+  const menuItems = [
+    { href: "/", label: "Index", external: false },
+    { href: "/projects", label: "Projects", external: false },
+    { href: "/models", label: "Models", external: false },
+    { href: `mailto:${email}`, label: "Contact", external: true },
+  ];
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+  const themeLabel = `Switch to ${theme === "light" ? "dark" : "light"} mode`;
+
   return (
-    <header className="sticky top-0 z-50 border-b border-outline-variant/60 bg-surface/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 md:px-8">
+    <header className="site-header">
+      <span
+        className="scroll-progress"
+        data-scroll-progress=""
+        aria-hidden="true"
+      />
+
+      <div className="header-inner">
         <Link
           href="/"
-          className="flex items-center gap-3 text-headline text-heading"
+          className="brand"
+          aria-label="Gabriele Battistata — home"
         >
-          <Logo3D size={64} />
-          <span>
-            Portfolio<span className="text-primary">.</span>
-          </span>
+          <Logo3DLoader size={40} />
+          <span className="brand-name">Gabriele Battistata</span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {navLinks.map((link) => {
-            const isActive =
-              pathname === link.href ||
-              (link.href !== "/" && pathname.startsWith(link.href));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`rounded-md px-4 py-2 text-label transition-colors duration-200 ${
-                  isActive
-                    ? "bg-surface text-primary shadow-soft-pressed-sm"
-                    : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="header-clock">
+          <Clock variant="full" />
+          <Clock variant="compact" ariaHidden />
+        </div>
 
-        <div className="flex items-center gap-2">
-          {/* Theme Toggle */}
+        <div className="header-actions">
+          <nav className="site-nav" aria-label="Primary">
+            {navLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="nav-link"
+                  aria-current={active ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
           <button
+            type="button"
+            className="theme-toggle"
             onClick={toggleTheme}
-            className="neo-tactile-sm flex size-10 items-center justify-center text-on-surface"
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            aria-label={themeLabel}
+            title={themeLabel}
           >
-            {theme === "light" ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            <span className="icon-roll" aria-hidden="true">
+              <svg
+                className="icon-moon"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                focusable="false"
+              >
+                <path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z" />
               </svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              <svg
+                className="icon-sun"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                focusable="false"
+              >
+                <circle cx="10" cy="10" r="3.6" />
+                <path d="M10 2.2v1.5M10 16.3v1.5M2.2 10h1.5M16.3 10h1.5M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1" />
               </svg>
-            )}
+            </span>
           </button>
 
-          {/* Mobile Toggle */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="neo-tactile-sm flex size-10 items-center justify-center text-on-surface md:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
+          <Button
+            variant="accent"
+            size="sm"
+            href={`mailto:${email}`}
+            className="header-cta"
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              {mobileOpen ? (
-                <>
-                  <path d="M5 15L15 5M5 5l10 10" />
-                </>
-              ) : (
-                <>
-                  <path d="M3 5h14M3 10h14M3 15h14" />
-                </>
-              )}
-            </svg>
+            Contact
+          </Button>
+
+          <button
+            ref={buttonRef}
+            type="button"
+            className="menu-toggle"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={toggleMenu}
+          >
+            <span className="menu-icon" aria-hidden="true">
+              <span />
+              <span />
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav */}
-      {mobileOpen && (
-        <nav
-          id="mobile-menu"
-          className="space-y-1 border-t border-outline-variant/60 bg-surface px-6 pb-4 pt-3 md:hidden"
-        >
-          {navLinks.map((link) => {
-            const isActive =
-              pathname === link.href ||
-              (link.href !== "/" && pathname.startsWith(link.href));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                aria-current={isActive ? "page" : undefined}
-                className={`block rounded-md px-4 py-3 text-label transition-colors duration-200 ${
-                  isActive
-                    ? "bg-surface text-primary shadow-soft-pressed-sm"
-                    : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-          <div className="mt-2 border-t border-outline-variant/60 pt-2">
-            <button
-              onClick={toggleTheme}
-              className="flex w-full items-center gap-3 rounded-md px-4 py-3 text-label text-on-surface-variant transition-colors duration-200 hover:bg-surface-container-low hover:text-on-surface"
+      <nav
+        className="mobile-menu"
+        id="mobile-menu"
+        aria-label="Mobile"
+        data-state={menuState}
+        onTransitionEnd={onMenuTransitionEnd}
+      >
+        {menuItems.map((item, i) => {
+          const style = cssVars({ "--i": i }) as CSSProperties;
+          const inner = (
+            <>
+              <span className="menu-index" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span>{item.label}</span>
+              <span className="menu-arrow" aria-hidden="true">
+                {item.external ? "↗" : "→"}
+              </span>
+            </>
+          );
+          const active = !item.external && isActive(item.href);
+          return item.external ? (
+            <a
+              key={item.href}
+              className="menu-row"
+              href={item.href}
+              style={style}
+              onClick={() => closeMenu(false, true)}
             >
-              {theme === "light" ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-              )}
-              {theme === "light" ? "Dark Mode" : "Light Mode"}
-            </button>
-          </div>
-        </nav>
-      )}
+              {inner}
+            </a>
+          ) : (
+            <Link
+              key={item.href}
+              className="menu-row"
+              href={item.href}
+              style={style}
+              aria-current={active ? "page" : undefined}
+              onClick={() => closeMenu(false, true)}
+            >
+              {inner}
+            </Link>
+          );
+        })}
+      </nav>
     </header>
   );
 }

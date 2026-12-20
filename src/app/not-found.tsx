@@ -1,25 +1,74 @@
-import { Section } from "@/components/ui/Section";
-import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { cssVars } from "@/lib/format";
 
 export default function NotFound() {
   return (
-    <Section className="pt-24 md:pt-32">
-      <div className="flex justify-center">
-        <Card className="max-w-md text-center md:p-8">
-          <p className="text-display text-heading">404</p>
-          <h1 className="mt-4 text-headline text-heading">
-            This page failed first-layer adhesion.
-          </h1>
-          <p className="mt-2 text-body text-on-surface-variant">
-            The model you&rsquo;re looking for didn&rsquo;t make it to the print
-            bed. Check the URL, or head back and start a fresh print.
+    <>
+      <div className="meta-band">
+        <div className="container meta-band-inner">
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 60 })}
+          >
+            <span className="meta-key">[Error]</span>{" "}
+            <span className="meta-val">404 — Not found</span>
           </p>
-          <div className="mt-6 flex justify-center">
-            <Button variant="primary" href="/">Reprint from the start</Button>
-          </div>
-        </Card>
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 110 })}
+          >
+            <span className="meta-key">[Status]</span>{" "}
+            <span className="meta-val">Print failed</span>
+          </p>
+          <p
+            className="meta-cell"
+            data-load="rise"
+            style={cssVars({ "--d": 160 })}
+          >
+            <span className="meta-key">[Action]</span>{" "}
+            <span className="meta-val">Reprint from start</span>
+          </p>
+        </div>
       </div>
-    </Section>
+
+      <Container className="page-head">
+        <div className="page-title-row">
+          <h1
+            className="page-title"
+            data-load="rise"
+            style={cssVars({ "--d": 120 })}
+          >
+            404
+          </h1>
+        </div>
+        <p
+          className="page-sub body-lg"
+          data-load="rise"
+          style={cssVars({ "--d": 200 })}
+        >
+          This page failed first-layer adhesion. The model you&rsquo;re looking
+          for didn&rsquo;t make it to the print bed. Check the URL, or head
+          back and start a fresh print.
+        </p>
+        <div
+          className="hero-actions"
+          data-load="rise"
+          style={cssVars({ "--d": 260 })}
+        >
+          <Button variant="accent" href="/">
+            Reprint from the start
+          </Button>
+          <Button variant="outline" href="/projects">
+            Projects <span className="arrow" aria-hidden="true">→</span>
+          </Button>
+          <Button variant="outline" href="/models">
+            3D Models <span className="arrow" aria-hidden="true">→</span>
+          </Button>
+        </div>
+      </Container>
+    </>
   );
 }

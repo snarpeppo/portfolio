@@ -1,1 +1,0 @@
-/Users/snarpeppo/Vault/BRAIN/projects/portfolio/plans/kilo/1793709855976-experience-section-refinement.md

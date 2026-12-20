@@ -1,23 +1,21 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface ContainerProps {
   children: ReactNode;
   className?: string;
-  as?: "section" | "div" | "article";
+  as?: "section" | "div" | "article" | "nav" | "figure";
   id?: string;
 }
 
+/** Content column: 1280px max with fluid Registro gutters. Rules stay full-bleed. */
 export function Container({
   children,
   className = "",
-  as: Tag = "section",
+  as: Tag = "div",
   id,
 }: ContainerProps) {
   return (
-    <Tag
-      id={id}
-      className={`mx-auto w-full max-w-[1200px] px-6 md:px-8 ${className}`}
-    >
+    <Tag id={id} className={`container ${className}`.trim()}>
       {children}
     </Tag>
   );

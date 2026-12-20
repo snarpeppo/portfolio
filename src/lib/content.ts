@@ -1,8 +1,9 @@
 // ─── Profile ───
 export const profile = {
   name: "Gabriele Battistata",
-  role: "Fullstack Developer",
-  location: "Turin, Italy",
+  role: "Full Stack Developer",
+  location: "Berlin, Germany",
+  coordinates: "52.5200° N, 13.4050° E",
   yearsOfExperience: "5+ years",
   tagline:
     "I build web applications and enterprise platforms that digitize complex processes, integrate critical data, and support large-scale operations.",
@@ -12,7 +13,7 @@ export const profile = {
     "Outside of work, I spend my time on 3D modeling and printing, photography (both digital and analog), and riding my motorcycle whenever I can. I'm naturally curious about how things work and enjoy building them, whether it's software or more hands-on projects.",
     "In my free time, I like coding small tools and personal projects — especially when the idea sparks my curiosity or the process of building it is enjoyable. Sometimes they're useful, other times they exist simply because I felt like making them."
   ],
-  email: "Gabrielebattistata@gmail.com",
+  email: "gabrielebattistata@gmail.com",
   social: {
     github: "https://github.com/snarpeppo",
     linkedin: "https://www.linkedin.com/in/gabriele-battistata/",
@@ -54,6 +55,7 @@ export const profile = {
       projects: [
         {
           title: "Stellantis Dealership PWA",
+          meta: "Angular · .NET Core 7",
           items: [
             "Developed a mission-critical PWA (Angular + .NET Core 7) for authorized Stellantis group dealerships worldwide",
             "Vehicle intervention tracking with offline quality check creation and anomaly management",
@@ -62,6 +64,7 @@ export const profile = {
         },
         {
           title: "FIAT Inventory Scheduler",
+          meta: "COBOL → Node.js",
           items: [
             "Built analytical dashboards for vehicle diagnostic API log analysis",
             "Migrated a flat-file scheduler from COBOL to Node.js for FIAT plant inventory management across Europe",
@@ -92,16 +95,17 @@ export const profile = {
   ],
 };
 
-// ─── Profile gallery images (contextual alt text per image) ───
+// ─── Profile gallery images (contextual alt text + specimen captions) ───
 export interface ProfileImage {
   src: string;
   alt: string;
+  caption: string;
 }
 
 export const profileImages: ProfileImage[] = [
-  { src: "/images/profile-1.jpg", alt: "Portrait of Gabriele Battistata" },
-  { src: "/images/profile-2.jpg", alt: "Gabriele Battistata working at his desk" },
-  { src: "/images/profile-3.jpg", alt: "Gabriele Battistata at the 3D printing workbench" },
+  { src: "/images/profile-1.jpg", alt: "Portrait of Gabriele Battistata", caption: "Fig. 01 — Portrait, Berlin" },
+  { src: "/images/profile-2.jpg", alt: "Gabriele Battistata working at his desk", caption: "Fig. 02 — At the desk" },
+  { src: "/images/profile-3.jpg", alt: "Gabriele Battistata at the 3D printing workbench", caption: "Fig. 03 — At the 3D bench" },
 ];
 
 // ─── Projects ───
@@ -111,6 +115,10 @@ export interface Project {
   description: string;
   details: string[];
   tags: string[];
+  /** Short index label shown in ledger rows: Web · Tool · IoT */
+  kind: string;
+  /** Primary stack summary for the index table. */
+  stack: string[];
   image?: string;
   links: {
     live?: string;
@@ -124,6 +132,8 @@ export const projects: Project[] = [
   {
     slug: "olio-emanuela",
     title: "Olio Emanuela",
+    kind: "Web",
+    stack: ["HTML", "CSS", "JavaScript"],
     image: "/images/projectsImg/OlioEmanuela.webp",
     description:
       "Concept landing page for a boutique Puglian extra-virgin olive-oil estate — a slow, print-inspired single page built without frameworks or build steps.",
@@ -149,6 +159,8 @@ export const projects: Project[] = [
   {
     slug: "client-scraper",
     title: "clientScraper",
+    kind: "Tool",
+    stack: ["Python", "Playwright"],
     image: "/images/projectsImg/ClientScraper.webp",
     description:
       "Automated lead generation tool that identifies local businesses without a proper website and prioritizes them for outbound sales activities.",
@@ -175,6 +187,8 @@ export const projects: Project[] = [
   {
     slug: "esp32-weather-station",
     title: "Weather Display for M5Stack",
+    kind: "IoT",
+    stack: ["MicroPython", "M5Stack"],
     image: "/images/projectsImg/WeatherM5Atom.webp",
     description: "M5Stack project that connects to Wi-Fi, fetches weather data from a remote endpoint, and displays different LED animations based on atmospheric conditions.",
     details: [
@@ -210,6 +224,8 @@ export interface Model3D {
   dimensions?: string;
   printTime?: string;
   filament?: string;
+  tools?: string;
+  fileSize?: string;
   image?: string;
   stlUrl?: string;
   date: string;
@@ -223,6 +239,9 @@ export const models3d: Model3D[] = [
       "A dispenser for individually wrapped flat coffee pods — by a coffee consumer, for a coffee consumer.",
     category: "Office",
     tags: ["Fusion 360", "PLA"],
+    tools: "Fusion 360",
+    filament: "PLA",
+    fileSize: "230 KB",
     date: "2025-05-01",
     stlUrl: "/3D/Dispenser-Caffe.stl",
   },
@@ -233,9 +252,11 @@ export const models3d: Model3D[] = [
       "Skadis (Pegboard) mount for displaying 1/18 scale Burago model cars.",
     category: "Model Making",
     tags: ["Fusion 360", "PLA"],
+    tools: "Fusion 360",
+    filament: "PLA",
+    fileSize: "193 KB",
     date: "2025-05-01",
     stlUrl: "/3D/burago-skadis-display.stl",
   },
-  
 ];
 
