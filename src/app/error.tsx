@@ -4,12 +4,14 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
+const CONTACT_EMAIL = "gabrielebattistata@gmail.com";
+
 export default function ErrorPage({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -42,13 +44,20 @@ export default function ErrorPage({
           An unexpected error occurred. Please try again.
         </p>
         <div className="hero-actions">
-          <Button variant="accent" onClick={() => unstable_retry()}>
+          <Button variant="accent" onClick={() => retry()}>
             Try again
           </Button>
           <Button variant="outline" href="/">
             Back to index <span className="arrow" aria-hidden="true">→</span>
           </Button>
         </div>
+        {error.digest ? (
+          <p className="error-ref">Reference: {error.digest}</p>
+        ) : null}
+        <p className="nf-contact">
+          If it keeps happening, email{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </p>
       </Container>
     </>
   );

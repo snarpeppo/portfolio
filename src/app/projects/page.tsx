@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Band } from "@/components/ui/Band";
+import { BrandText } from "@/components/ui/BrandText";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { IndexRail, type IndexRailItem } from "@/components/ui/IndexRail";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { cssVars, formatTags, pad2 } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 import { profile, projects } from "@/lib/content";
@@ -11,25 +12,25 @@ import { profile, projects } from "@/lib/content";
 export const metadata: Metadata = pageMetadata({
   title: "Projects",
   description:
-    "Selected builds by Gabriele Battistata: Olio Emanuela, clientScraper and Weather Display for M5Stack — documented as spec sheets.",
+    "Selected builds by Gabriele Battistata: Legacy-Data RAG Copilot, an eval-gated RAG copilot in Python, and clientScraper, a lead-generation tool — documented as spec sheets.",
   path: "/projects",
 });
-
-const PROJECT_IMAGE_DIMS: Record<
-  string,
-  { width: number; height: number; center?: boolean }
-> = {
-  "olio-emanuela": { width: 1600, height: 900 },
-  "client-scraper": { width: 1632, height: 963 },
-  "esp32-weather-station": { width: 800, height: 800, center: true },
-};
 
 const liveCount = projects.filter((project) => project.links.live).length;
 const openSourceCount = projects.filter(
   (project) => !project.links.live && project.links.github
 ).length;
 const projectYears = projects.map((project) => Number(project.year));
-const yearsRange = `${Math.min(...projectYears)} — ${Math.max(...projectYears)}`;
+const minYear = Math.min(...projectYears);
+const maxYear = Math.max(...projectYears);
+const yearsRange =
+  minYear === maxYear ? String(minYear) : `${minYear} — ${maxYear}`;
+const statusSummary = [
+  liveCount > 0 ? `${pad2(liveCount)} Live` : null,
+  openSourceCount > 0 ? `${pad2(openSourceCount)} Open source` : null,
+]
+  .filter(Boolean)
+  .join(" · ");
 
 const railItems: IndexRailItem[] = projects.map((project, i) => ({
   id: project.slug,
@@ -57,9 +58,7 @@ export default function ProjectsPage() {
             style={cssVars({ "--d": 110 })}
           >
             <span className="meta-key">[Status]</span>{" "}
-            <span className="meta-val">
-              {pad2(liveCount)} Live · {pad2(openSourceCount)} Open source
-            </span>
+            <span className="meta-val">{statusSummary}</span>
           </p>
           <p
             className="meta-cell"
@@ -96,8 +95,9 @@ export default function ProjectsPage() {
           data-load="rise"
           style={cssVars({ "--d": 240 })}
         >
-          Everything that shipped: a boutique olive-oil estate landing page, an
-          automated lead-generation tool and a connected weather display.
+          Two selected builds: an eval-gated RAG copilot over synthetic legacy
+          materials data, and a lead-generation tool for businesses without a
+          proper website.
         </p>
       </div>
 
@@ -139,7 +139,9 @@ export default function ProjectsPage() {
             >
               <span className="ptable-num">{pad2(i + 1)}</span>
               <span className="ptable-project">
-                <span className="ptable-title">{project.title}</span>
+                <span className="ptable-title">
+                  <BrandText text={project.title} />
+                </span>
                 <span className="ptable-sub">
                   <span>{stackLabel}</span>
                   <span aria-hidden="true">·</span>
@@ -179,10 +181,6 @@ export default function ProjectsPage() {
 
       {/* ─── Project spec sheets ─── */}
       {projects.map((project, i) => {
-        const dims = PROJECT_IMAGE_DIMS[project.slug] ?? {
-          width: 1600,
-          height: 900,
-        };
         const specReveal = {
           "data-reveal": "rise",
           "data-reveal-group": `sheet-${i + 1}`,
@@ -193,6 +191,14 @@ export default function ProjectsPage() {
         const hasLive = Boolean(project.links.live);
         const primaryHref = project.links.live ?? project.links.github;
         const primaryLabel = hasLive ? "Visit live site" : "View on GitHub";
+        const specRows = [
+          { label: "Role", value: project.role },
+          { label: "Timeline", value: project.timeline },
+          { label: "Result", value: project.result },
+        ].filter(
+          (row): row is { label: string; value: string } =>
+            typeof row.value === "string" && row.value.length > 0
+        );
 
         return (
           <section
@@ -212,7 +218,7 @@ export default function ProjectsPage() {
                   data-reveal-group={headGroup}
                 >
                   <span className="band-index">[{pad2(i + 1)}]</span>{" "}
-                  {project.title}{" "}
+                  <BrandText text={project.title} />{" "}
                   <span className="sheet-year">· {project.year}</span>
                 </h2>
                 <p
@@ -247,18 +253,7 @@ export default function ProjectsPage() {
 
               <div className="sheet-grid">
                 <figure className="sheet-media" data-reveal="media">
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      width={dims.width}
-                      height={dims.height}
-                      sizes="(max-width: 980px) 100vw, 56vw"
-                      loading={i === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      className={dims.center ? "img-center" : undefined}
-                    />
-                  ) : null}
+                  <ProjectMedia project={project} index={i} />
                 </figure>
 
                 <div className="sheet-spec">
@@ -279,6 +274,17 @@ export default function ProjectsPage() {
                       </li>
                     ))}
                   </ol>
+
+                  {specRows.length > 0 ? (
+                    <dl className="spec-list" {...specReveal}>
+                      {specRows.map((row) => (
+                        <div key={row.label} className="spec-row">
+                          <dt>{row.label}</dt>
+                          <dd>{row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
 
                   <h3 className="spec-label" {...specReveal}>
                     Stack
@@ -325,7 +331,7 @@ export default function ProjectsPage() {
         meta={
           <p className="status-pill">
             <span className="dot" aria-hidden="true" />
-            Available for work
+            {profile.openTo.status}
           </p>
         }
       >

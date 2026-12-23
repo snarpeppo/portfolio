@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
-// Report-only for now (same policy the homelab Caddyfile used to serve):
-// observe violations before switching to an enforcing Content-Security-Policy.
-const contentSecurityPolicyReportOnly = [
+// Static CSP (no nonce: a nonce would require proxy.ts and dynamic rendering;
+// Next does not support hashes for inline scripts). `script-src-attr 'none'`
+// is safe: the site has zero inline event handler attributes.
+const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
@@ -15,8 +17,13 @@ const contentSecurityPolicyReportOnly = [
   "form-action 'self'",
 ].join("; ");
 
+const isDevelopment = process.env.NODE_ENV === "development";
+const isProductionDeployment = process.env.VERCEL_ENV === "production";
+
 // Strict-Transport-Security is intentionally not set here: Vercel provides HSTS
 // at the platform level. Verify it after the first deploy with `curl -I`.
+// Enforcing in production/preview; Report-Only in development so React eval and
+// HMR keep working while violations are still observable.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -27,8 +34,26 @@ const securityHeaders = [
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
-    key: "Content-Security-Policy-Report-Only",
-    value: contentSecurityPolicyReportOnly,
+    key: isDevelopment
+      ? "Content-Security-Policy-Report-Only"
+      : "Content-Security-Policy",
+    value: contentSecurityPolicy,
+  },
+  // Preview and local builds stay out of search indexes; production is indexable.
+  ...(isProductionDeployment
+    ? []
+    : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
+];
+
+const pdfHeaders = [
+  { key: "Content-Type", value: "application/pdf" },
+  {
+    key: "Content-Disposition",
+    value: 'inline; filename="Gabriele_Battistata_CV.pdf"',
+  },
+  {
+    key: "Cache-Control",
+    value: "public, max-age=0, must-revalidate",
   },
 ];
 
@@ -39,6 +64,10 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/cv/:file*.pdf",
+        headers: pdfHeaders,
       },
     ];
   },

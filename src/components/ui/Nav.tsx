@@ -20,6 +20,7 @@ const navLinks = [
   { href: "/", label: "Index" },
   { href: "/projects", label: "Projects" },
   { href: "/models", label: "Models" },
+  { href: "/cv", label: "CV" },
 ];
 
 type MenuState = "closed" | "opening" | "open" | "closing";
@@ -152,6 +153,7 @@ export function Nav({ email }: { email: string }) {
     { href: "/", label: "Index", external: false },
     { href: "/projects", label: "Projects", external: false },
     { href: "/models", label: "Models", external: false },
+    { href: "/cv", label: "CV", external: false },
     { href: `mailto:${email}`, label: "Contact", external: true },
   ];
 

@@ -249,17 +249,19 @@ stat values and dimensions.
   `IntersectionObserver` removes `.js` immediately.
 - **IndexRail**: fixed right 8px, vertically centred, ≥1200px only, hidden
   until the first spy target is active (never without JS). Home: 6 links;
-  `/projects`: 3 project links; `/models`: none. 36px tall pills, tooltip
+  `/projects`: 2 project links; `/cv`: 6 section links; `/models`: none. 44px tall pills, tooltip
   labels on hover/focus/announce. The dark contact band is a spy target on
   home and `/projects`: when it becomes active (including at the very bottom
   of the page, where a short strip sits below the spy band) the rail gets
   `data-on-dark`; on `/projects` it has no rail link, so `aria-current` is
   cleared while the rail stays visible.
-- **SpecimenRack**: 4:5 ruled photo cell with `Fig. 0N — …` caption and
-  `01 / 03` counter in an `aria-live="polite"` status row, 44px pause/play,
+- **SpecimenRack**: 4:5 ruled photo cell with `Fig. 0N — …` caption. With more than one
+  photo: `01 / 03` counter in an `aria-live="polite"` status row, 44px pause/play,
   prev/next arrows, 64px ruled thumbnails (`aria-pressed`), keyboard
   Left/Right, direction-aware slide (`data-dir`, incoming 300ms / outgoing
   180ms, initial photo uses load curtain + settle only via `data-rack-ready`).
+  With the single current photo (`profile-1`) only the frame and caption render
+  (no controls, counter, thumbs, live region or arrow-key handler).
   Auto-advances every 5.5s (timer resets on any index change); pauses while
   the image is hovered, keyboard focus is inside the rack (except the
   pause/play toggle), off-screen or the tab is hidden; the caption live region
@@ -295,9 +297,10 @@ stat values and dimensions.
 - **Header/Footer/Tables**: full-bleed index table rows (`index-row`) and
   project table rows (`ptable-row`) are interactive ledger rows with
   background fill + 2px accent tick (`::before` scaleY) on hover/focus.
-  Footer is a dark band: base row (© / built-with / live clock) + Berlin
-  colophon with social links. Contact bands on home/projects/models close the
-  page in night-shift tokens with the pulsing availability pill.
+  Footer is a dark band: base row (© / updated + built-with / live clock) +
+  Berlin colophon with meta and links (email, GitHub, LinkedIn, CV).
+  Contact bands on home/projects/models/cv close the page in night-shift tokens
+  with the pulsing status pill (`Open to new opportunities`).
 
 ## Motion
 

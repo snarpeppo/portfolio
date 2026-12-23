@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 import { Band } from "@/components/ui/Band";
+import { BrandText } from "@/components/ui/BrandText";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { IndexRail, type IndexRailItem } from "@/components/ui/IndexRail";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { SpecimenRack } from "@/components/ui/SpecimenRack";
 import { getTechIcon } from "@/lib/tech-icons";
 import { cssVars, formatTags, pad2 } from "@/lib/format";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, SITE_DESCRIPTION } from "@/lib/metadata";
 import { BERLIN } from "@/lib/site";
 import { profile, projects, profileImages } from "@/lib/content";
 
 export const metadata: Metadata = pageMetadata({
   title: null,
-  description:
-    "Full Stack Developer from Berlin with 5+ years of experience. I build modern web applications, open-source tools, and 3D models.",
+  description: SITE_DESCRIPTION,
   path: "/",
 });
 
@@ -30,20 +30,10 @@ const homeRail: IndexRailItem[] = [
   { id: "contact", index: "06", label: "Contact" },
 ];
 
-// Intrinsic dimensions for the three project plates (no layout shift).
-const PROJECT_IMAGE_DIMS: Record<
-  string,
-  { width: number; height: number; center?: boolean }
-> = {
-  "olio-emanuela": { width: 1600, height: 900 },
-  "client-scraper": { width: 1632, height: 963 },
-  "esp32-weather-station": { width: 800, height: 800, center: true },
-};
-
 // The hero statement + tagline are the two halves of profile.tagline.
-const [statementRaw, taglineRest] = profile.tagline.split(", integrate");
+const [statementRaw, taglineRest] = profile.tagline.split(" — ");
 const statement = statementRaw.endsWith(".") ? statementRaw : `${statementRaw}.`;
-const heroTagline = `— integrate${taglineRest}`;
+const heroTagline = `— ${taglineRest}`;
 const statementWords = statement.split(" ");
 const accentFrom = Math.max(
   0,
@@ -56,7 +46,9 @@ const yearsValue = Number.parseInt(profile.yearsOfExperience, 10) || 5;
 const yearsSuffix = profile.yearsOfExperience.includes("+") ? "+" : "";
 const firstRole = profile.experience[0];
 const lastRole = profile.experience[profile.experience.length - 1];
-const workMeta = `${lastRole.period.split(" ")[0]} — Present · ${firstRole.company}`;
+const startYear = lastRole.period.match(/\d{4}/)?.[0] ?? "2020";
+const workMeta = `${startYear} — Present · ${firstRole.company}`;
+const openToTerms = `${profile.openTo.work} · ${profile.openTo.eligibility} · ${profile.openTo.notice}' notice · ${profile.openTo.languages}`;
 
 // Flatten the work log once so ledger numbers (EXP.01, PRJ.01, …) are pure.
 const experienceLog = (() => {
@@ -64,6 +56,7 @@ const experienceLog = (() => {
   return profile.experience.map((exp, expIndex) => ({
     role: exp.role,
     company: exp.company,
+    context: exp.context,
     period: exp.period,
     expNo: pad2(expIndex + 1),
     projects: exp.projects.map((project) => {
@@ -170,6 +163,17 @@ export default function Home() {
               >
                 Projects <span className="arrow" aria-hidden="true">→</span>
               </Button>
+              <a
+                className="pill pill--outline"
+                href="/cv/Gabriele_Battistata_CV.pdf"
+                download="Gabriele_Battistata_CV.pdf"
+                type="application/pdf"
+                aria-label="Download Gabriele Battistata's CV as PDF — 1 page"
+                data-load="rise"
+                style={cssVars({ "--d": 480, "--rise": "8px" })}
+              >
+                CV <span className="arrow arrow--down" aria-hidden="true">↓</span>
+              </a>
               <span className="hero-links">
                 <a
                   className="text-link"
@@ -177,7 +181,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-load="rise"
-                  style={cssVars({ "--d": 480, "--rise": "8px" })}
+                  style={cssVars({ "--d": 540, "--rise": "8px" })}
                 >
                   GitHub <span className="arrow arrow--ne" aria-hidden="true">↗</span>
                 </a>
@@ -187,7 +191,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-load="rise"
-                  style={cssVars({ "--d": 540, "--rise": "8px" })}
+                  style={cssVars({ "--d": 600, "--rise": "8px" })}
                 >
                   LinkedIn <span className="arrow arrow--ne" aria-hidden="true">↗</span>
                 </a>
@@ -248,7 +252,7 @@ export default function Home() {
                   {yearsValue}
                   {yearsSuffix}
                 </p>
-                <p className="stat-key">[Years of experience]</p>
+                <p className="stat-key">[Years in software]</p>
               </div>
               <div
                 className="stat"
@@ -256,15 +260,15 @@ export default function Home() {
                 data-reveal-group="stats"
               >
                 <p className="stat-value">Enterprise</p>
-                <p className="stat-key">[Applications]</p>
+                <p className="stat-key">[Stellantis/FIAT delivery]</p>
               </div>
               <div
                 className="stat"
                 data-reveal="row"
                 data-reveal-group="stats"
               >
-                <p className="stat-value">Full stack</p>
-                <p className="stat-key">[Frontend + backend]</p>
+                <p className="stat-value">Applied AI</p>
+                <p className="stat-key">[Open-source RAG copilot]</p>
               </div>
             </div>
 
@@ -281,15 +285,20 @@ export default function Home() {
                 data-reveal="rise"
                 data-reveal-group="bio"
               >
-                {profile.bio[0]}
+                {profile.bioIntro[0]}
               </p>
-              <p
-                className="bio-body"
-                data-reveal="rise"
-                data-reveal-group="bio"
-              >
-                {profile.bio[1]}
-              </p>
+              {[...profile.bioIntro.slice(1), ...profile.bio].map(
+                (paragraph, i) => (
+                  <p
+                    key={i}
+                    className="bio-body"
+                    data-reveal="rise"
+                    data-reveal-group="bio"
+                  >
+                    {paragraph}
+                  </p>
+                )
+              )}
             </div>
           </div>
         </div>
@@ -331,7 +340,7 @@ export default function Home() {
                       as="li"
                       icon={getTechIcon(skill)}
                     >
-                      {skill}
+                      <BrandText text={skill} />
                     </Chip>
                   ))}
                 </ul>
@@ -359,6 +368,9 @@ export default function Home() {
                   <h3 className="row-value log-title">
                     {exp.role}{" "}
                     <span className="log-company">— {exp.company}</span>
+                    {exp.context ? (
+                      <span className="log-context">{exp.context}</span>
+                    ) : null}
                   </h3>
                 </div>
 
@@ -428,7 +440,9 @@ export default function Home() {
               data-reveal-group="index"
             >
               <span className="index-num">[{pad2(i + 1)}]</span>
-              <span className="index-title">{project.title}</span>
+              <span className="index-title">
+                <BrandText text={project.title} />
+              </span>
               <span className="index-meta">
                 {project.kind} · {project.year}
               </span>
@@ -442,10 +456,6 @@ export default function Home() {
         <div className="container plates">
           {projects.map((project, i) => {
             const flip = i % 2 === 1;
-            const dims = PROJECT_IMAGE_DIMS[project.slug] ?? {
-              width: 1600,
-              height: 900,
-            };
             const plateReveal = {
               "data-reveal": "rise",
               "data-reveal-group": `plate-${i + 1}`,
@@ -460,18 +470,7 @@ export default function Home() {
                 aria-labelledby={plateTitleId}
               >
                 <div className="plate-media" data-reveal="media">
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      width={dims.width}
-                      height={dims.height}
-                      sizes="(max-width: 980px) 100vw, 56vw"
-                      loading="lazy"
-                      decoding="async"
-                      className={dims.center ? "img-center" : undefined}
-                    />
-                  ) : null}
+                  <ProjectMedia project={project} index={i} />
                 </div>
 
                 <div className="plate-spec">
@@ -483,7 +482,7 @@ export default function Home() {
                     id={plateTitleId}
                     {...plateReveal}
                   >
-                    {project.title}
+                    <BrandText text={project.title} />
                   </h3>
                   <p className="plate-desc" {...plateReveal}>
                     {project.description}
@@ -558,6 +557,7 @@ export default function Home() {
               <div className="row-value">
                 <h3 className="edu-degree">{edu.degree}</h3>
                 <p className="edu-school">{edu.school}</p>
+                {edu.note ? <p className="edu-note">{edu.note}</p> : null}
               </div>
             </div>
           ))}
@@ -575,11 +575,21 @@ export default function Home() {
         meta={
           <p className="status-pill">
             <span className="dot" aria-hidden="true" />
-            Available for work
+            {profile.openTo.status}
           </p>
         }
       >
         <div className="container">
+          <div
+            className="contact-open"
+            data-reveal="rise"
+            data-reveal-group="contact"
+          >
+            <p className="contact-label">[Open to]</p>
+            <p className="contact-open-roles">{profile.openTo.roles}</p>
+            <p className="contact-open-terms">{openToTerms}</p>
+          </div>
+
           <p
             className="contact-label"
             data-reveal="rise"

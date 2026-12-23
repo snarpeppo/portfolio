@@ -135,6 +135,8 @@ export function SpecimenRack({ images }: { images: ProfileImage[] }) {
     }
   };
 
+  const isSingle = count === 1;
+  if (count === 0) return null;
   const active = images[index];
 
   return (
@@ -144,7 +146,7 @@ export function SpecimenRack({ images }: { images: ProfileImage[] }) {
       data-rack=""
       role="group"
       aria-label="Photo specimen rack"
-      onKeyDown={onKeyDown}
+      onKeyDown={isSingle ? undefined : onKeyDown}
       onFocus={(event) => {
         const target = event.target as HTMLElement;
         // Keyboard focus pauses autoplay — except on the pause/play toggle itself.
@@ -203,32 +205,71 @@ export function SpecimenRack({ images }: { images: ProfileImage[] }) {
       >
         <p
           className={`rack-status${ticking ? " is-ticking" : ""}`}
-          aria-live={autoplayActive ? "off" : "polite"}
-          aria-atomic="true"
+          aria-live={
+            isSingle ? undefined : autoplayActive ? "off" : "polite"
+          }
+          aria-atomic={isSingle ? undefined : true}
         >
           <span className="rack-caption">{active.caption}</span>
-          <span className="rack-counter">
-            {pad2(index + 1)} / {pad2(count)}
-          </span>
+          {isSingle ? null : (
+            <span className="rack-counter">
+              {pad2(index + 1)} / {pad2(count)}
+            </span>
+          )}
         </p>
-        <div className="rack-controls">
-          <button
-            type="button"
-            className="icon-btn"
-            data-rack-toggle=""
-            aria-label={
-              playing
-                ? "Pause automatic slideshow"
-                : "Play automatic slideshow"
-            }
-            title={
-              playing
-                ? "Pause automatic slideshow"
-                : "Play automatic slideshow"
-            }
-            onClick={() => setPlaying((value) => !value)}
-          >
-            {playing ? (
+        {isSingle ? null : (
+          <div className="rack-controls">
+            <button
+              type="button"
+              className="icon-btn"
+              data-rack-toggle=""
+              aria-label={
+                playing
+                  ? "Pause automatic slideshow"
+                  : "Play automatic slideshow"
+              }
+              title={
+                playing
+                  ? "Pause automatic slideshow"
+                  : "Play automatic slideshow"
+              }
+              onClick={() => setPlaying((value) => !value)}
+            >
+              {playing ? (
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M7.5 5.5v9M12.5 5.5v9" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M8 5.5 14 10l-6 4.5v-9Z" />
+                </svg>
+              )}
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              data-rack-prev=""
+              aria-label="Previous photo"
+              onClick={() => show(indexRef.current - 1)}
+            >
               <svg
                 viewBox="0 0 20 20"
                 fill="none"
@@ -239,9 +280,16 @@ export function SpecimenRack({ images }: { images: ProfileImage[] }) {
                 aria-hidden="true"
                 focusable="false"
               >
-                <path d="M7.5 5.5v9M12.5 5.5v9" />
+                <path d="M12.5 4 6.5 10l6 6" />
               </svg>
-            ) : (
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              data-rack-next=""
+              aria-label="Next photo"
+              onClick={() => show(indexRef.current + 1)}
+            >
               <svg
                 viewBox="0 0 20 20"
                 fill="none"
@@ -252,77 +300,39 @@ export function SpecimenRack({ images }: { images: ProfileImage[] }) {
                 aria-hidden="true"
                 focusable="false"
               >
-                <path d="M8 5.5 14 10l-6 4.5v-9Z" />
+                <path d="m7.5 4 6 6-6 6" />
               </svg>
-            )}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            data-rack-prev=""
-            aria-label="Previous photo"
-            onClick={() => show(indexRef.current - 1)}
-          >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M12.5 4 6.5 10l6 6" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            data-rack-next=""
-            aria-label="Next photo"
-            onClick={() => show(indexRef.current + 1)}
-          >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="m7.5 4 6 6-6 6" />
-            </svg>
-          </button>
-        </div>
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="rack-thumbs">
-        {images.map((img, i) => (
-          <button
-            key={img.src}
-            type="button"
-            className="thumb"
-            data-thumb=""
-            aria-pressed={i === index}
-            aria-label={`Show photo ${i + 1}: ${img.alt}`}
-            onClick={() => show(i)}
-            data-load="rise"
-            style={cssVars({ "--d": 460 + i * 50 })}
-          >
-            <Image
-              src={img.src}
-              alt=""
-              width={64}
-              height={64}
-              sizes="64px"
-              decoding="async"
-            />
-          </button>
-        ))}
-      </div>
+      {isSingle ? null : (
+        <div className="rack-thumbs">
+          {images.map((img, i) => (
+            <button
+              key={img.src}
+              type="button"
+              className="thumb"
+              data-thumb=""
+              aria-pressed={i === index}
+              aria-label={`Show photo ${i + 1}: ${img.alt}`}
+              onClick={() => show(i)}
+              data-load="rise"
+              style={cssVars({ "--d": 460 + i * 50 })}
+            >
+              <Image
+                src={img.src}
+                alt=""
+                width={64}
+                height={64}
+                sizes="64px"
+                decoding="async"
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

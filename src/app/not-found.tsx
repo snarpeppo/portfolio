@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { cssVars } from "@/lib/format";
+import { profile } from "@/lib/content";
 
 export default function NotFound() {
   return (
@@ -68,6 +69,14 @@ export default function NotFound() {
             3D Models <span className="arrow" aria-hidden="true">→</span>
           </Button>
         </div>
+        <p
+          className="nf-contact"
+          data-load="rise"
+          style={cssVars({ "--d": 320 })}
+        >
+          Nothing fits? Write to{" "}
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>.
+        </p>
       </Container>
     </>
   );

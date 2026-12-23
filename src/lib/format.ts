@@ -2,26 +2,18 @@ import type { CSSProperties } from "react";
 
 /** Display labels for the lowercase tag slugs stored in content.ts. */
 const TAG_LABELS: Record<string, string> = {
-  html: "HTML",
-  css: "CSS",
-  javascript: "JavaScript",
-  svg: "SVG",
-  accessibility: "Accessibility",
-  responsive: "Responsive",
-  playwright: "Playwright",
   python: "Python",
+  fastapi: "FastAPI",
+  sqlite: "SQLite",
+  rag: "RAG",
+  evals: "Evals",
+  "tool-calling": "Tool calling",
+  guardrails: "Guardrails",
+  playwright: "Playwright",
   "google-maps": "Google Maps",
   "lead-generation": "Lead generation",
   "web-scraping": "Web scraping",
   "google-places-api": "Google Places API",
-  "sales-tool": "Sales tool",
-  m5stack: "M5Stack",
-  micropython: "MicroPython",
-  iot: "IoT",
-  weather: "Weather",
-  "led-matrix": "LED matrix",
-  wifi: "Wi-Fi",
-  embedded: "Embedded",
 };
 
 export function formatTag(tag: string): string {

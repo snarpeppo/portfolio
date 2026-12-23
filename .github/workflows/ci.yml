@@ -19,6 +19,12 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # CI validates a production build in preview mode: SITE_URL falls back to
+      # an example origin when the repository variable is unset, and
+      # VERCEL_ENV=preview exercises the noindex headers/meta.
+      SITE_URL: ${{ vars.SITE_URL || 'https://portfolio.example' }}
+      VERCEL_ENV: preview
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,7 +32,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -35,13 +41,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Generate Next types
+        run: npx next typegen
+
       - name: Typecheck
         run: npm run typecheck
 
-      # Vercel owns deploy, preview URLs and rollback; this build only validates
-      # that the app compiles. SITE_URL is optional here: when the repository
-      # variable is unset, the app falls back to its default domain.
       - name: Build
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
         run: npm run build
+
+      - name: Smoke test
+        run: npm run smoke

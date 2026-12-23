@@ -15,18 +15,17 @@ import {
   SiDocker,
   SiGit,
   SiLinux,
-  SiBlender,
-  SiFigma,
-  SiGo,
-  SiFreecad,
-  SiDavinciresolve,
+  SiPython,
+  SiFastapi,
+  SiPydantic,
+  SiPytest,
+  SiSqlite,
+  SiGithubactions,
+  SiMicropython,
+  SiHandlebarsdotjs,
 } from "react-icons/si";
-import { DiDatabase, DiTerminal } from "react-icons/di";
-import {
-  MdOutlineScience,
-  MdOutlineBuild,
-  MdPalette,
-} from "react-icons/md";
+import { DiTerminal } from "react-icons/di";
+import { MdPalette } from "react-icons/md";
 
 /* ─── Custom SVG Icons for technologies not in react-icons ─── */
 
@@ -49,45 +48,42 @@ function PlaywrightIcon() {
 /* ─── Icon Map ─── */
 
 const iconMap: Record<string, ReactNode> = {
+  // AI & LLM
+  Python: <SiPython />,
+  FastAPI: <SiFastapi />,
+  Pydantic: <SiPydantic />,
+  pytest: <SiPytest />,
+
   // Frontend
   Angular: <SiAngular />,
   React: <SiReact />,
   "Next.js": <SiNextdotjs />,
-  "Vue.js": <SiVuedotjs />,
+  "Vue 3": <SiVuedotjs />,
   TypeScript: <SiTypescript />,
   JavaScript: <SiJavascript />,
   jQuery: <SiJquery />,
+  Handlebars: <SiHandlebarsdotjs />,
   "Tailwind CSS": <SiTailwindcss />,
-  PWA: <MdOutlineScience />,
 
   // Backend
-  ".NET Core 7+": <SiDotnet />,
+  ".NET": <SiDotnet />,
   "Node.js": <SiNodedotjs />,
   Express: <SiExpress />,
   "C#": <CSharpIcon />,
-  "Nest.js": <SiNestjs />,
-  Go: <SiGo />,
-  REST: <DiDatabase />,
-  COBOL: <DiTerminal />,
+  NestJS: <SiNestjs />,
 
-  // Testing & QA
+  // Data & tooling
+  "SQL / SQLite": <SiSqlite />,
   Playwright: <PlaywrightIcon />,
-  "E2E Testing": <MdOutlineBuild />,
-
-  // DevOps & Tools
-  Docker: <SiDocker />,
   Git: <SiGit />,
-  "CI/CD": <DiTerminal />,
+  "GitHub Actions (CI/CD)": <SiGithubactions />,
+  Docker: <SiDocker />,
   Linux: <SiLinux />,
   CUPS: <DiTerminal />,
+  "MicroPython (M5Stack)": <SiMicropython />,
 
   // Creative
-  Blender: <SiBlender />,
   "Fusion 360": <MdPalette />,
-  "3D Printing": <MdOutlineScience />,
-  Figma: <SiFigma />,
-  FreeCAD: <SiFreecad />,
-  "Davinci Resolve": <SiDavinciresolve />,
 };
 
 const normalizedIconMap = new Map(

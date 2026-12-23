@@ -1,3 +1,6 @@
+/** Last content update, shown in the footer base row and the /cv meta band. */
+export const LAST_UPDATED = "Dec 2026";
+
 const LEGACY_SITE_URL = "https://gabriele-battistata.vercel.app";
 
 /** Registro's home base. Single source for clock, coords and metadata copy. */

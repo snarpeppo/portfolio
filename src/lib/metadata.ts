@@ -3,9 +3,21 @@ import { SITE_URL } from "@/lib/site";
 
 export const SITE_NAME = "Gabriele Battistata — Portfolio";
 export const AUTHOR_NAME = "Gabriele Battistata";
-export const AUTHOR_ROLE = "Full Stack Developer";
+export const AUTHOR_ROLE = "Software Engineer → Applied AI";
+export const SITE_DESCRIPTION =
+  "Software engineer in Berlin with 5+ years in enterprise software for Stellantis/FIAT, now moving into applied AI: RAG, evals, tool calling and guardrails.";
 
-type PagePath = "/" | "/projects" | "/models";
+type PagePath = "/" | "/projects" | "/models" | "/cv";
+
+// The file-based OG image lives in the root segment (`src/app/opengraph-image.tsx`).
+// Nested `openGraph`/`twitter` objects are replaced wholesale by Next, so the image
+// has to be repeated on every route.
+const OG_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: `Gabriele Battistata — ${AUTHOR_ROLE}, Berlin`,
+};
 
 interface PageMetadataOptions {
   /** Page title without the site suffix; `null` for the home page. */
@@ -42,11 +54,13 @@ export function pageMetadata({
       siteName: SITE_NAME,
       title: shareTitle,
       description,
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: shareTitle,
       description,
+      images: [OG_IMAGE.url],
     },
   };
 }

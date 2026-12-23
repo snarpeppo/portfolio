@@ -1,3 +1,5 @@
+import { BrandText } from "./BrandText";
+
 export interface IndexRailItem {
   /** Target section id (must match a [data-spy-section] element). */
   id: string;
@@ -27,7 +29,9 @@ export function IndexRail({ items, label = "Section index" }: IndexRailProps) {
           className="rail-link"
           data-spy-target={item.id}
         >
-          <span className="rail-label">{item.label}</span>
+          <span className="rail-label">
+            <BrandText text={item.label} />
+          </span>
           <span className="rail-num">[{item.index}]</span>
         </a>
       ))}

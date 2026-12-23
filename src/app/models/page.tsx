@@ -211,7 +211,7 @@ export default function ModelsPage() {
         meta={
           <p className="status-pill">
             <span className="dot" aria-hidden="true" />
-            Available for work
+            {profile.openTo.status}
           </p>
         }
       >

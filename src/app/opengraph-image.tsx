@@ -2,12 +2,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { BERLIN } from "@/lib/site";
+import { AUTHOR_ROLE } from "@/lib/metadata";
 
 // Prerender at build time so the OG image is generated once and served statically
 // (fonts are read from ./assets during the build, not at request time).
 export const dynamic = "force-static";
 
-export const alt = "Gabriele Battistata — Full Stack Developer, Berlin";
+export const alt = `Gabriele Battistata — ${AUTHOR_ROLE}, Berlin`;
 export const size = {
   width: 1200,
   height: 630,
@@ -97,7 +98,7 @@ export default async function Image() {
             }}
           >
             <div style={monoLabel}>[Role]</div>
-            <div style={{ ...value, marginTop: 6 }}>Full Stack Developer</div>
+            <div style={{ ...value, marginTop: 6 }}>{AUTHOR_ROLE}</div>
           </div>
           <div
             style={{
@@ -179,7 +180,7 @@ export default async function Image() {
                 marginTop: 24,
               }}
             >
-              FULL STACK DEVELOPER
+              {AUTHOR_ROLE.toUpperCase()}
             </div>
           </div>
 

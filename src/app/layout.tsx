@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { Nav } from "@/components/ui/Nav";
 import { Footer } from "@/components/ui/Footer";
@@ -8,6 +9,7 @@ import { MotionController } from "@/components/ui/MotionController";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SITE_URL, BERLIN } from "@/lib/site";
 import { profile } from "@/lib/content";
+import { AUTHOR_NAME, AUTHOR_ROLE, SITE_DESCRIPTION } from "@/lib/metadata";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -24,38 +26,46 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Gabriele Battistata — Full Stack Developer",
+    default: `${AUTHOR_NAME} — ${AUTHOR_ROLE}`,
     template: "%s — Gabriele Battistata",
   },
-  description:
-    "Full Stack Developer from Berlin with 5+ years of experience. I build modern web applications, open-source tools, and 3D models.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "full stack developer",
-    "fullstack developer",
+    "Gabriele Battistata",
+    "Software Engineer",
+    "Applied AI",
+    "Applied AI Engineer",
+    "AI Product Engineer",
+    "RAG",
+    "evals",
+    "tool calling",
+    "guardrails",
+    "Python",
+    "FastAPI",
+    "TypeScript",
+    "Next.js",
+    "enterprise software",
+    "legacy data",
     "Berlin",
     "Germany",
-    "web development",
-    "React",
-    "Next.js",
-    "3D modeling",
     "portfolio",
-    "3D printing",
   ],
+  ...(process.env.VERCEL_ENV === "production"
+    ? {}
+    : { robots: { index: false, follow: false } }),
   authors: [{ name: "Gabriele Battistata" }],
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "/",
     siteName: "Gabriele Battistata — Portfolio",
-    title: "Gabriele Battistata — Full Stack Developer",
-    description:
-      "Full Stack Developer from Berlin with 5+ years of experience. I build modern web applications, open-source tools, and 3D models.",
+    title: `${AUTHOR_NAME} — ${AUTHOR_ROLE}`,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gabriele Battistata — Full Stack Developer",
-    description:
-      "Full Stack Developer from Berlin with 5+ years of experience. I build modern web applications, open-source tools, and 3D models.",
+    title: `${AUTHOR_NAME} — ${AUTHOR_ROLE}`,
+    description: SITE_DESCRIPTION,
   },
 };
 
@@ -63,7 +73,8 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  jobTitle: profile.role,
+  jobTitle: profile.experience[0].role,
+  description: SITE_DESCRIPTION,
   address: {
     "@type": "PostalAddress",
     addressLocality: BERLIN.city,
@@ -136,6 +147,7 @@ export default function RootLayout({
           <Footer />
         </ThemeProvider>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

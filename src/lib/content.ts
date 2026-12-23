@@ -1,86 +1,171 @@
 // ─── Profile ───
-export const profile = {
+export interface ExperienceProject {
+  title?: string;
+  meta?: string;
+  items: string[];
+}
+
+export interface Experience {
+  role: string;
+  company: string;
+  /** Role context shown under the title: client, program, location. */
+  context?: string;
+  period: string;
+  projects: ExperienceProject[];
+}
+
+export interface Education {
+  degree: string;
+  school: string;
+  period: string;
+  /** Short explainer when the qualification name needs one (e.g. ITS). */
+  note?: string;
+}
+
+export interface OpenTo {
+  status: string;
+  roles: string;
+  work: string;
+  eligibility: string;
+  notice: string;
+  languages: string;
+  currently: string;
+}
+
+export interface Profile {
+  name: string;
+  role: string;
+  location: string;
+  coordinates: string;
+  yearsOfExperience: string;
+  tagline: string;
+  bioIntro: string[];
+  bio: string[];
+  email: string;
+  social: {
+    github: string;
+    linkedin: string;
+  };
+  openTo: OpenTo;
+  skills: Record<string, string[]>;
+  experience: Experience[];
+  education: Education[];
+}
+
+export const profile: Profile = {
   name: "Gabriele Battistata",
-  role: "Full Stack Developer",
+  role: "Software Engineer → Applied AI",
   location: "Berlin, Germany",
   coordinates: "52.5200° N, 13.4050° E",
   yearsOfExperience: "5+ years",
   tagline:
-    "I build web applications and enterprise platforms that digitize complex processes, integrate critical data, and support large-scale operations.",
-  taglineHook:
-    "— but that's not all: I also 3D-print, shoot film, and ride my motorcycle whenever I can.",
+    "I build enterprise and industrial software that digitizes complex processes — and I'm moving that same rigor into applied AI: RAG, evals, tool calling, guardrails.",
+  bioIntro: [
+    "I'm a software engineer based in Berlin. For 5+ years I've built enterprise and industrial software for Stellantis/FIAT — an offline PWA used by 2,500+ dealerships across EMEA and LATAM, and a COBOL → Node.js migration that handles 1,000+ material records a day.",
+    "I relocated to Berlin in 2026 and I'm now moving into applied AI with the same approach: build it, measure it, ship it — most recently an open-source RAG copilot in Python, gated by a 45-question evaluation set.",
+  ],
   bio: [
     "Outside of work, I spend my time on 3D modeling and printing, photography (both digital and analog), and riding my motorcycle whenever I can. I'm naturally curious about how things work and enjoy building them, whether it's software or more hands-on projects.",
-    "In my free time, I like coding small tools and personal projects — especially when the idea sparks my curiosity or the process of building it is enjoyable. Sometimes they're useful, other times they exist simply because I felt like making them."
+    "In my free time, I like coding small tools and personal projects — especially when the idea sparks my curiosity or the process of building it is enjoyable. Sometimes they're useful, other times they exist simply because I felt like making them.",
   ],
   email: "gabrielebattistata@gmail.com",
   social: {
     github: "https://github.com/snarpeppo",
     linkedin: "https://www.linkedin.com/in/gabriele-battistata/",
   },
+  openTo: {
+    status: "Open to new opportunities",
+    roles:
+      "Applied AI Engineer · AI Product Engineer · Forward-Deployed Engineer · Senior Full-Stack Engineer",
+    work: "Remote (EU) or hybrid Berlin",
+    eligibility: "EU citizen",
+    notice: "2 weeks",
+    languages: "English (fluent) · Italian (native)",
+    currently:
+      "Full Stack Developer at Present S.p.A. — consultant for the Stellantis/FIAT group",
+  },
   skills: {
+    "AI & LLM": [
+      "Python",
+      "FastAPI",
+      "Pydantic",
+      "httpx",
+      "pytest",
+      "LLM APIs (OpenAI-compatible)",
+      "Tool calling",
+      "RAG & embeddings",
+      "Evals (deterministic + LLM-as-judge)",
+      "Prompt-injection guardrails",
+      "MCP servers",
+      "Tracing (token/cost/latency)",
+      "Agentic coding (OpenCode)",
+    ],
     Frontend: [
       "Angular",
       "React",
       "Next.js",
-      "Vue.js",
+      "Vue 3",
       "TypeScript",
       "JavaScript",
       "jQuery",
+      "Handlebars",
       "Tailwind CSS",
+      "HTML/CSS",
     ],
-    Backend: [".NET Core 7+", "Node.js", "Express", "C#", "Nest.js", "Go"],
-    "Testing & QA": [
+    Backend: ["C#", ".NET", "Node.js", "Express", "NestJS"],
+    "Data & tooling": [
+      "SQL / SQLite",
       "Playwright",
-      "E2E Testing",
-    ],
-    "DevOps & Tools": [
-      "Docker",
       "Git",
-      "CI/CD",
+      "GitHub Actions (CI/CD)",
+      "Docker",
       "Linux",
+      "Azure",
       "CUPS",
-    ],
-    Creative: [
-      "FreeCAD",
-      "Fusion 360",
-      "Davinci Resolve",
+      "MicroPython (M5Stack)",
     ],
   },
   experience: [
     {
       role: "Full Stack Developer",
-      company: "Present S.p.a",
-      period: "2021 — Present",
+      company: "Present S.p.A.",
+      context: "Consultant for the Stellantis/FIAT group · Turin, Italy",
+      period: "Sep 2021 — Present",
       projects: [
         {
           title: "Stellantis Dealership PWA",
-          meta: "Angular · .NET Core 7",
+          meta: "Angular · .NET",
           items: [
-            "Developed a mission-critical PWA (Angular + .NET Core 7) for authorized Stellantis group dealerships worldwide",
-            "Vehicle intervention tracking with offline quality check creation and anomaly management",
-            "Real-time dashboards for vehicle diagnostic API log analysis",
+            "Shipped the offline-capable Angular + .NET PWA used by authorized Stellantis/FIAT dealership workshops (2,500+ dealerships, EMEA + LATAM): offline vehicle quality checks, anomaly marking, QC review and edit.",
+          ],
+        },
+        {
+          title: "Vehicle Diagnostics Dashboards",
+          meta: "Angular · .NET",
+          items: [
+            "Built Angular + .NET dashboards that search and analyze logs from the Stellantis vehicle-diagnostics APIs.",
+            "Wrote the end-to-end test suite (Playwright + Node.js) for the PWA and the analytics site — 78 test cases across 12 spec files.",
           ],
         },
         {
           title: "FIAT Inventory Scheduler",
           meta: "COBOL → Node.js",
           items: [
-            "Built analytical dashboards for vehicle diagnostic API log analysis",
-            "Migrated a flat-file scheduler from COBOL to Node.js for FIAT plant inventory management across Europe",
+            "Migrated a legacy COBOL flat-file scheduler to Node.js: processes 1,000+ CSV material records per day and updates FIAT plant inventory across Europe.",
           ],
         },
       ],
     },
     {
       role: "Working Student — Junior Full Stack Developer",
-      company: "Present S.p.a",
-      period: "2020 — 2021",
+      company: "Present S.p.A.",
+      context: "Turin, Italy",
+      period: "Sep 2020 — Sep 2021",
       projects: [
         {
           items: [
-            "Developed a PWA with jQuery and Handlebars leveraging CUPS APIs for print settings customization and queue management",
-            "Self-taught Vue.js 3 to build a 3D print queue management solution for the office",
+            "Built a jQuery + Handlebars PWA over CUPS printing APIs: printer settings, live queue view and job deletion.",
+            "Learned Vue 3 independently and built a print-queue manager for the office's 3D printer.",
           ],
         },
       ],
@@ -88,9 +173,15 @@ export const profile = {
   ],
   education: [
     {
-      degree: "Higher Technician in Backend Systems Integration",
-      school: "ITS ICT Foundation for Information and Communication Technologies",
+      degree: "Higher Technician in Backend System Integration",
+      school: "ITS ICT Foundation",
       period: "2019 — 2021",
+      note: "ITS stands for Istituto Tecnico Superiore — Italy's two-year post-secondary technical academy.",
+    },
+    {
+      degree: "IT Diploma",
+      school: "I.I.S. Giuseppe Peano",
+      period: "2013 — 2019",
     },
   ],
 };
@@ -104,22 +195,32 @@ export interface ProfileImage {
 
 export const profileImages: ProfileImage[] = [
   { src: "/images/profile-1.jpg", alt: "Portrait of Gabriele Battistata", caption: "Fig. 01 — Portrait, Berlin" },
-  { src: "/images/profile-2.jpg", alt: "Gabriele Battistata working at his desk", caption: "Fig. 02 — At the desk" },
-  { src: "/images/profile-3.jpg", alt: "Gabriele Battistata at the 3D printing workbench", caption: "Fig. 03 — At the 3D bench" },
 ];
 
 // ─── Projects ───
+export interface ProjectMediaFallback {
+  tag: string;
+  command: string;
+  rows: { key: string; value: string }[];
+  foot?: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
   description: string;
   details: string[];
   tags: string[];
-  /** Short index label shown in ledger rows: Web · Tool · IoT */
+  /** Short index label shown in ledger rows: AI · Tool */
   kind: string;
   /** Primary stack summary for the index table. */
   stack: string[];
+  role?: string;
+  timeline?: string;
+  result?: string;
   image?: string;
+  /** Typographic "data plate" rendered when the build has no figure. */
+  mediaFallback?: ProjectMediaFallback;
   links: {
     live?: string;
     github?: string;
@@ -130,29 +231,41 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: "olio-emanuela",
-    title: "Olio Emanuela",
-    kind: "Web",
-    stack: ["HTML", "CSS", "JavaScript"],
-    image: "/images/projectsImg/OlioEmanuela.webp",
+    slug: "legacy-rag-copilot",
+    title: "Legacy-Data RAG Copilot",
+    kind: "AI",
+    stack: ["Python", "FastAPI", "SQLite"],
     description:
-      "Concept landing page for a boutique Puglian extra-virgin olive-oil estate — a slow, print-inspired single page built without frameworks or build steps.",
+      "Eval-gated RAG copilot over synthetic COBOL-origin materials data — 2,000 fixed-width records → 1,900 distinct materials, 1,872 loaded (98.5%), 150 SOP chunks, three read-only tools and an explicit abstention rule.",
     details: [
-      "Single-page Italian showcase covering the estate's story, three numbered oils, six-hour milling method, hand-drawn estate map and visit requests",
-      "Print-inspired design system with olive/ivory duotone photography, custom SVG line art and self-hosted Cormorant Garamond + Jost typography",
-      "Vanilla JavaScript interactions: accessible product dialogs, focus-trapped mobile menu, scroll spy, reveal animations and a validated mailto contact form",
-      "Dependency-free static site deployed on AlterVista; WCAG AA contrast, 0 axe-core violations and layouts tested from 320 to 1440 px",
+      "2,000 fixed-width records → 1,900 distinct materials, 1,872 loaded (98.5%) — 150 SOP chunks indexed for retrieval",
+      "Three read-only tools (SQL lookup, aggregate, embedding search) behind a native tool-calling loop, citations validated against tool outputs, explicit abstention",
+      "45-question evaluation set (30 public, 15 held out): 30/30 and 15/15 correct; 0 critical failures incl. 6 prompt-injection probes",
+      "7 rule-based checks + LLM judge; 9 CI quality gates; 288 automated tests (pytest); p95 latency 6.5 s (dev) / 35.9 s (held-out); token/cost tracing per answer; MIT, v0.1",
     ],
     tags: [
-      "html",
-      "css",
-      "javascript",
-      "svg",
-      "accessibility",
-      "responsive",
+      "python",
+      "fastapi",
+      "sqlite",
+      "rag",
+      "evals",
+      "tool-calling",
+      "guardrails",
     ],
+    role: "Solo build — product, backend, evaluation, CI (orchestrated through an OpenCode agent workflow)",
+    timeline: "2026 · 6 milestones (M0–M6) → v0.1",
+    result: "30/30 dev and 15/15 held-out answers correct · 0 critical failures · 9/9 CI gates green",
+    mediaFallback: {
+      tag: "RAG · EVALS",
+      command: "./eval --offline",
+      rows: [
+        { key: "dev", value: "30/30" },
+        { key: "held-out", value: "15/15" },
+      ],
+      foot: "288 tests · 9 CI gates",
+    },
     links: {
-      live: "https://mediapedia.altervista.org/",
+      github: "https://github.com/snarpeppo/legacy-rag-copilot",
     },
     year: "2026",
   },
@@ -167,7 +280,7 @@ export const projects: Project[] = [
     details: [
       "Automated Google Maps search by city and configurable categories, extracting leads and verifying their online presence",
       "Two-phase enrichment: visible data collection with Playwright and phone/website integration via Google Places API",
-      "Proprietary Lead Priority Score that segments leads into tiers (Ghost, Facebook Only, Feature Gap, Solid Site)",
+      "Lead Priority Score that segments leads into tiers (Ghost, Facebook Only, Feature Gap, Solid Site)",
       "CSV export and self-contained HTML dashboard with filtering, sorting, quick actions, and contact tracking with local persistence",
     ],
     tags: [
@@ -177,41 +290,15 @@ export const projects: Project[] = [
       "lead-generation",
       "web-scraping",
       "google-places-api",
-      "sales-tool",
     ],
+    role: "Solo build — scraping, scoring, dashboard",
+    timeline: "2026",
+    result: "Used by friends and colleagues for outbound lead lists",
     links: {
       github: "https://github.com/snarpeppo/clientScraper",
     },
     year: "2026",
   },
-  {
-    slug: "esp32-weather-station",
-    title: "Weather Display for M5Stack",
-    kind: "IoT",
-    stack: ["MicroPython", "M5Stack"],
-    image: "/images/projectsImg/WeatherM5Atom.webp",
-    description: "M5Stack project that connects to Wi-Fi, fetches weather data from a remote endpoint, and displays different LED animations based on atmospheric conditions.",
-    details: [
-      "Automatic Wi-Fi connection with fallback to a secondary network in case of failure",
-      "Periodic HTTP endpoint polling to retrieve the current weather code",
-      "Custom LED animations for each condition: sunny, cloudy, light rain, and heavy rain",
-      "Automatic reboot logic on connection errors to ensure display reliability",
-      "Manually crafted animations using RGB frame sequences on the built-in LED matrix",
-    ],
-    tags: [
-      "m5stack",
-      "micropython",
-      "iot",
-      "weather",
-      "led-matrix",
-      "wifi",
-      "embedded",
-    ],
-    links: {
-      github: "https://github.com/snarpeppo/WeatherStick",
-    },
-    year: "2023"
-  }
 ];
 
 // ─── 3D Models ───
@@ -259,4 +346,3 @@ export const models3d: Model3D[] = [
     stlUrl: "/3D/burago-skadis-display.stl",
   },
 ];
-
