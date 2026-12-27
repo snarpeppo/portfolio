@@ -54,15 +54,15 @@ export interface Profile {
 
 export const profile: Profile = {
   name: "Gabriele Battistata",
-  role: "Software Engineer → Applied AI",
+  role: "Applied AI Engineer",
   location: "Berlin, Germany",
   coordinates: "52.5200° N, 13.4050° E",
-  yearsOfExperience: "5+ years",
+  yearsOfExperience: "5+ years in software",
   tagline:
-    "I build enterprise and industrial software that digitizes complex processes — and I'm moving that same rigor into applied AI: RAG, evals, tool calling, guardrails.",
+    "I build enterprise and industrial software that digitizes complex processes — and applied AI systems with the same rigor: RAG, evals, tool calling, guardrails.",
   bioIntro: [
-    "I'm a software engineer based in Berlin. For 5+ years I've built enterprise and industrial software for Stellantis/FIAT — an offline PWA used by 2,500+ dealerships across EMEA and LATAM, and a COBOL → Node.js migration that handles 1,000+ material records a day.",
-    "I relocated to Berlin in 2026 and I'm now moving into applied AI with the same approach: build it, measure it, ship it — most recently an open-source RAG copilot in Python, gated by a 45-question evaluation set.",
+    "I'm an applied AI engineer based in Berlin. For 5+ years I've built enterprise and industrial software for Stellantis/FIAT — an offline PWA used by 2,500+ dealerships across EMEA and LATAM, and a COBOL → Node.js migration that handles 1,000+ material records a day.",
+    "I relocated to Berlin in 2026. I now build applied AI systems with the same approach — build it, measure it, ship it. Latest public work: an open-source RAG copilot in Python, gated by a 45-question evaluation set.",
   ],
   bio: [
     "Outside of work, I spend my time on 3D modeling and printing, photography (both digital and analog), and riding my motorcycle whenever I can. I'm naturally curious about how things work and enjoy building them, whether it's software or more hands-on projects.",

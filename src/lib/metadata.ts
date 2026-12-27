@@ -3,9 +3,9 @@ import { SITE_URL } from "@/lib/site";
 
 export const SITE_NAME = "Gabriele Battistata — Portfolio";
 export const AUTHOR_NAME = "Gabriele Battistata";
-export const AUTHOR_ROLE = "Software Engineer → Applied AI";
+export const AUTHOR_ROLE = "Applied AI Engineer";
 export const SITE_DESCRIPTION =
-  "Software engineer in Berlin with 5+ years in enterprise software for Stellantis/FIAT, now moving into applied AI: RAG, evals, tool calling and guardrails.";
+  "Applied AI Engineer in Berlin with 5+ years in enterprise software (Stellantis/FIAT) — eval-gated RAG, tool calling and guardrails in Python.";
 
 type PagePath = "/" | "/projects" | "/models" | "/cv";
 

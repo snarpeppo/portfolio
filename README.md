@@ -1,7 +1,7 @@
 # Gabriele Battistata — Portfolio
 
-Personal portfolio of a software engineer in Berlin — 5+ years in enterprise software
-(Stellantis/FIAT), now moving into applied AI. Built with a
+Personal portfolio of an applied AI engineer in Berlin — 5+ years in enterprise software
+(Stellantis/FIAT). Built with a
 custom **REGISTRO** design system — the portfolio as a working engineering ledger:
 ruled rows, bracket indexes, print-job sheets, a live Berlin clock and a dark
 “night shift” contact band (see [DESIGN.md](./DESIGN.md)).

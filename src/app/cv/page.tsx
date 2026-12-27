@@ -15,7 +15,7 @@ import { profile } from "@/lib/content";
 export const metadata: Metadata = pageMetadata({
   title: "CV",
   description:
-    "CV of Gabriele Battistata — software engineer in Berlin, 5+ years in enterprise software, moving into applied AI. One page, PDF.",
+    "CV of Gabriele Battistata — Applied AI Engineer in Berlin, 5+ years in enterprise software (Stellantis/FIAT). One page, PDF.",
   path: "/cv",
 });
 

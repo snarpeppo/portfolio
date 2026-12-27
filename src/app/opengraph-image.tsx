@@ -110,7 +110,7 @@ export default async function Image() {
               borderLeft: `1px solid ${HAIRLINE}`,
             }}
           >
-            <div style={monoLabel}>[Experience]</div>
+            <div style={monoLabel}>[In software]</div>
             <div style={{ ...value, marginTop: 6 }}>5+ years</div>
           </div>
         </div>
